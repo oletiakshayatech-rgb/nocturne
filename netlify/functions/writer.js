@@ -35,7 +35,7 @@ exports.handler=async e=>{
     db.posts.push({id:postId,title:d.title,tag:d.category||'Essay',author:d.author||d.owner,authorEmail:d.owner,owner:d.owner,subtitle:d.subtitle||'',body:d.body,thumbnail:d.cover||null,coverImage:d.cover||null,coverAlt:d.coverAlt||'',backgroundImage:d.backgroundImage||null,backgroundOpacity:d.backgroundOpacity??.35,backgroundOverlay:d.backgroundOverlay??.55,backgroundPosition:d.backgroundPosition||'center center',backgroundSize:d.backgroundSize||'cover',date:new Date().toLocaleDateString(),ts:Date.now(),updated:new Date().toISOString(),updatedTs:Date.now(),excerpt:d.excerpt||''});
     d.status='Published';d.publishedPostId=postId;
    }else return out(400,{error:'Choose approve, changes, or reject'});
-   db.writerDrafts=all;await writeDb(store,db);return out(200,{draft:d});
+   const notice=keyed(db,'writerNotifications');notice[d.owner]=safeArray(notice[d.owner]);notice[d.owner].unshift({id:'wn_'+Date.now(),type:decision,title:decision==='approve'?'Story approved and published':decision==='changes'?'Revisions requested':'Submission update',message:decision==='approve'?'“'+d.title+'” is now published.':decision==='changes'?'The editors left feedback on “'+d.title+'”.':'There is an update to “'+d.title+'”.',createdAt:d.reviewedAt,read:false});db.writerDrafts=all;await writeDb(store,db);return out(200,{draft:d});
   }
   if(action==='list')return out(200,{drafts:mine.sort((a,z)=>String(z.updatedAt).localeCompare(String(a.updatedAt)))});
   if(action==='workspace'){
