@@ -5649,6 +5649,26 @@ function buildPostHTML(p, canWrite, isAdmin){
 /* ══════════════════════════════════════
    OPEN POST — full-page read view
 ══════════════════════════════════════ */
+/* Open a Door: pick a random published story and use the standard reader. */
+let _lastDoorPostId = null;
+function openDoor() {
+  const posts = loadPosts().filter(p => p && p.id != null && p.title && p.body);
+  if (!posts.length) {
+    toast('No stories are available to open right now.');
+    return;
+  }
+  const choices = posts.length > 1
+    ? posts.filter(p => String(p.id) !== String(_lastDoorPostId))
+    : posts;
+  const chosen = choices[Math.floor(Math.random() * choices.length)];
+  if (!chosen) {
+    toast('No story could be opened right now. Please try again.');
+    return;
+  }
+  _lastDoorPostId = chosen.id;
+  openPost(chosen.id, 'home');
+}
+
 let _readingId   = null;
 let _readingFrom = 'blog';
 
