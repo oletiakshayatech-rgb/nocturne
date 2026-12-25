@@ -272,7 +272,7 @@ exports.handler = async (event) => {
   const isAdmin=!!admin;
   /* Non-admin callers may ONLY reach the case-permission endpoints below;
      every other collection remains strictly admin-only. */
-  let store; try{ store=getDbStore(); }catch(e){ console.error('study config:',e.message); return json(500,{error:'Server misconfigured'}); }
+  let store; try{ store=getDbStore(event); }catch(e){ console.error('study config:',e.message); return json(500,{error:'Server misconfigured'}); }
   try{
     if(event.httpMethod==='GET'){
       const col=String((event.queryStringParameters||{}).collection||'');

@@ -34,7 +34,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const store = getDbStore();
+    const store = getDbStore(event);
     const db = await readDb(store);
 
     // Explicitly whitelist the public fields — never spread the raw db
@@ -48,7 +48,7 @@ exports.handler = async (event) => {
 
     return { statusCode: 200, headers: HEADERS, body: JSON.stringify(publicPayload) };
   } catch (e) {
-    console.error('db function error:', e.message);
+    console.error('[nocturne:db] database endpoint failed:', e && e.stack ? e.stack : e);
     return {
       statusCode: 500,
       headers: HEADERS,

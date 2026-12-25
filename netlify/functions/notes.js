@@ -106,7 +106,7 @@ exports.handler = async (event) => {
   if (!admin) return json(401, { error: 'Unauthorized — admin only' });
 
   let store;
-  try { store = getDbStore(); } catch (e) { console.error('notes config:', e.message); return json(500, { error: 'Server misconfigured' }); }
+  try { store = getDbStore(event); } catch (e) { console.error('notes config:', e.message); return json(500, { error: 'Server misconfigured' }); }
 
   try {
     if (event.httpMethod === 'GET') {

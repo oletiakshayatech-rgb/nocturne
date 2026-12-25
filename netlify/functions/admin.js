@@ -54,7 +54,7 @@ exports.handler = async (event) => {
 
   let store;
   try {
-    store = getDbStore();
+    store = getDbStore(event);
   } catch (e) {
     console.error('admin function config error:', e.message);
     return json(500, { error: 'Server misconfigured' });
@@ -195,7 +195,7 @@ exports.handler = async (event) => {
 
     return json(400, { error: 'Unknown action' });
   } catch (e) {
-    console.error('admin function error:', e.message);
+    console.error('[nocturne:admin] request failed:', e && e.stack ? e.stack : e);
     return json(500, { error: 'Internal server error' });
   }
 };

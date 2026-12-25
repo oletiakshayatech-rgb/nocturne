@@ -127,7 +127,7 @@ exports.handler = async (event) => {
 
   let store;
   try {
-    store = getDbStore();
+    store = getDbStore(event);
   } catch (e) {
     console.error('save function config error:', e.message);
     return json(500, { error: 'Server misconfigured' });

@@ -5,7 +5,7 @@
    how the blob store is opened, and the only place site ID / token
    are read from the environment.
 ══════════════════════════════════════════════════════════════ */
-const { getStore } = require('@netlify/blobs');
+const { getStore, connectLambda } = require('@netlify/blobs');
 
 const DB_KEY = 'db';
 
@@ -22,16 +22,15 @@ const DEFAULT_HOMEPAGE = {
 
 const EMPTY_DB = { posts: [], eng: {}, users: [], homepage: DEFAULT_HOMEPAGE };
 
-function getDbStore() {
-  const siteID = process.env.NCT_SITE_ID;
-  const token = process.env.NETLIFY_BLOBS_TOKEN;
-
-  if (!siteID || !token) {
-    // Fail loudly server-side; never fall back to a hardcoded siteID/token.
-    throw new Error('Missing NCT_SITE_ID or NETLIFY_BLOBS_TOKEN environment variables');
+function getDbStore(event) {
+  // All current functions use the legacy exports.handler(event) signature.
+  // Netlify Blobs requires connectLambda(event) in Lambda compatibility mode
+  // before getStore() can use the invocation's platform credentials.
+  if (!event) {
+    throw new Error('Netlify Lambda event is required to initialize Blobs');
   }
-
-  return getStore({ name: 'nocturne', consistency: 'strong', siteID, token });
+  connectLambda(event);
+  return getStore({ name: 'nocturne', consistency: 'strong' });
 }
 
 function normalizeHomepage(hp) {
