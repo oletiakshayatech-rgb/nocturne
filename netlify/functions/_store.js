@@ -30,7 +30,10 @@ function getDbStore(event) {
     throw new Error('Netlify Lambda event is required to initialize Blobs');
   }
   connectLambda(event);
-  return getStore({ name: 'nocturne', consistency: 'strong' });
+  // Lambda compatibility mode provides the edge URL, but not the uncachedEdgeURL
+  // required by strong-consistency reads. Use Blobs' default eventual consistency
+  // so reads work in production Functions without a separate API token/config.
+  return getStore({ name: 'nocturne', consistency: 'eventual' });
 }
 
 function normalizeHomepage(hp) {
