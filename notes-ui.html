@@ -1,0 +1,63 @@
+<!-- Personal Notes UI (injected into admin tab panel at runtime by notes.js client) -->
+<div class="pn-wrap" id="pnWrap">
+  <aside class="pn-side">
+    <div class="pn-side-head">
+      <span class="pn-side-title">Personal Notes</span>
+      <button class="btn btn-primary btn-sm" onclick="pnQuickCreate()">+ New note</button>
+    </div>
+    <input class="pn-search" id="pnSearch" type="search" placeholder="Search title or content…" oninput="pnRenderList()">
+    <div class="pn-filters" id="pnFilters">
+      <button class="pn-chip on" data-pnfilter="all" onclick="pnSetFilter('all',this)">All</button>
+      <button class="pn-chip" data-pnfilter="pinned" onclick="pnSetFilter('pinned',this)">📌 Pinned</button>
+      <button class="pn-chip" data-pnfilter="fav" onclick="pnSetFilter('fav',this)">★ Favourite</button>
+      <button class="pn-chip" data-pnfilter="archived" onclick="pnSetFilter('archived',this)">Archived</button>
+    </div>
+    <select class="pn-select" id="pnSort" onchange="pnRenderList()">
+      <option value="updated">Sort: last modified</option>
+      <option value="created">Sort: created</option>
+    </select>
+    <div class="pn-folders" id="pnFolders"></div>
+    <div id="pnTags"></div>
+    <div class="pn-list" id="pnList"></div>
+  </aside>
+  <section class="pn-main" id="pnMain">
+    <div class="pn-empty" id="pnEmpty">✦<br>Select a note, or create one.<br><span>Your notes never leave this private workspace.</span></div>
+    <div id="pnEditor" style="display:none">
+      <div class="pn-ed-head">
+        <input class="pn-title" id="pnTitle" placeholder="Untitled note" oninput="pnDirty()">
+        <span class="pn-save" id="pnSaveState"></span>
+      </div>
+      <div class="pn-toolbar" id="pnToolbar">
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('bold')" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('italic')" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('underline')" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:H2')" title="Heading">H2</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:P')" title="Paragraph">¶</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('insertUnorderedList')" title="Bullet list">•≡</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('insertOrderedList')" title="Numbered list">1≡</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('pnChecklist')" title="Checklist">☑</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:BLOCKQUOTE')" title="Quote">❝</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('pnDivider')" title="Divider">—</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('createLink')" title="Link">🔗</button>
+        <span class="pn-tb-sep"></span>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('undo')" title="Undo (Ctrl+Z)">↩</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('redo')" title="Redo (Ctrl+Y)">↪</button>
+      </div>
+      <div class="pn-canvas" id="pnBody" contenteditable="true" spellcheck="true" oninput="pnDirty()"></div>
+      <div class="pn-meta">
+        <label>Folder <select class="pn-select" id="pnFolderSel" onchange="pnDirty()"></select></label>
+        <label class="pn-tags-field">Tags (comma-separated) <input class="pn-tags" id="pnTagsInput" placeholder="night, ideas" oninput="pnDirty()"></label>
+        <span class="pn-flags">
+          <button class="pn-flag" id="pnPinBtn" onclick="pnFlag('pinned')">📌 Pin</button>
+          <button class="pn-flag" id="pnFavBtn" onclick="pnFlag('favourite')">★ Favourite</button>
+          <button class="pn-flag" id="pnArcBtn" onclick="pnFlag('archived')">Archive</button>
+          <button class="pn-flag danger" onclick="pnDelete()">Delete</button>
+        </span>
+      </div>
+      <div class="pn-conflict" id="pnConflict" style="display:none">
+        ⚠ This note changed in another tab. <button onclick="pnReloadNote()">Reload latest version</button>
+        <span>Your unsaved text is kept in this tab until you reload.</span>
+      </div>
+    </div>
+  </section>
+</div>

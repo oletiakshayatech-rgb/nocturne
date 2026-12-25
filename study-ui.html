@@ -1,0 +1,47 @@
+<!-- The Literary Study — replaces tab bar content inside page-admin -->
+<div class="study-shell" id="studyShell">
+  <aside class="study-side" id="studySide">
+    <div class="study-brand">✦ <span>Nocturne — The Study</span></div>
+    <nav class="study-nav" id="studyNav" aria-label="Study navigation"></nav>
+    <button class="study-collapse" onclick="document.getElementById('studyShell').classList.toggle('collapsed')" aria-label="Collapse sidebar">⇤ Sidebar</button>
+  </aside>
+  <section class="study-main">
+    <div class="study-topbar">
+      <button class="btn btn-ghost btn-sm" onclick="toggleStudySide()">☰ Menu</button>
+      <button class="study-search-btn" onclick="openStudySearch()">⌕ Search the Study… <kbd>Ctrl K</kbd></button>
+      <button class="btn btn-primary btn-sm" onclick="openQuickCapture()">✦ Quick Capture</button>
+    </div>
+    <div id="studyModule"></div>
+  </section>
+</div>
+
+<!-- Quick Capture -->
+<div class="study-modal-bg" id="qcBg" style="display:none" onclick="if(event.target===this)closeQuickCapture()">
+  <div class="study-modal" role="dialog" aria-label="Quick capture">
+    <h3>Capture, before it fades…</h3>
+    <div class="qc-types" id="qcTypes"></div>
+    <input id="qcTitle" class="study-inp" placeholder="Title">
+    <textarea id="qcBody" class="study-inp" rows="3" placeholder="A few words…"></textarea>
+    <div class="qc-row">
+      <select id="qcExtra" class="study-inp"></select>
+      <button class="btn btn-ghost btn-sm" onclick="closeQuickCapture()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveQuickCapture()">Save to Study</button>
+    </div>
+    <p class="qc-hint">Private — only in your Study. <span id="qcStatus"></span></p>
+  </div>
+</div>
+
+<!-- Global search -->
+<div class="study-modal-bg" id="ssBg" style="display:none" onclick="if(event.target===this)closeStudySearch()">
+  <div class="study-modal" role="dialog" aria-label="Search the Study">
+    <h3>Search the Study</h3>
+    <input id="ssInput" class="study-inp" placeholder="Notes, journal, ideas, tasks, research…" oninput="runStudySearch()">
+    <div id="ssResults" class="ss-results"></div>
+    <button class="btn btn-ghost btn-sm" onclick="closeStudySearch()">Close</button>
+  </div>
+</div>
+
+<!-- Lightbox for moodboard images -->
+<div class="study-modal-bg" id="mbLightbox" style="display:none" onclick="this.style.display='none'">
+  <img id="mbLightImg" alt="Moodboard image preview">
+</div>

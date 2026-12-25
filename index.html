@@ -2420,8 +2420,15 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   .noct-card:hover{ transform:none; }
 }
 </style>
+<link rel="stylesheet" href="cinematic.css">
+<link rel="stylesheet" href="editor.css">
+<link rel="stylesheet" href="notes-ui.css">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="canvas.css">
 </head>
 <body>
+<div id="cbtBeam" aria-hidden="true"><span class="cbt-beam-core"></span></div>
+<div id="doorOverlay" aria-hidden="true"><div class="door-glow"></div><div class="door-ring"></div><div class="door-word">Open a Door</div></div>
 
 <!-- ✨ Intro reveal splash -->
 <div id="introReveal">
@@ -2525,6 +2532,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   </div>
 
   <!-- Admin-curated hero article, off by default — see Dashboard → Homepage -->
+  <div class="hero-door-row"><button class="btn btn-ghost door-btn" id="doorBtnHero" onclick="openDoor()">✦&nbsp; Open a Door</button><span class="hero-door-hint">a random story, chosen by the dark</span></div>
   <div id="heroSpotlight" style="display:none"></div>
 
   <div class="hero-divider"></div>
@@ -2572,6 +2580,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   <div class="blog-toolbar" id="blogToolbar">
     <div class="bt-search">
       <input id="blogSearch" type="text" placeholder="Search posts by title, author, category…" oninput="onSearchInput()">
+      <button class="cbt-search-clear" id="blogSearchClear" onclick="clearBlogSearch(event)" aria-label="Clear search">✕</button>
     </div>
     <div class="bt-sorts" id="blogSortTabs">
       <button class="bt-tab active" data-sort="latest"   onclick="setBlogSort('latest')">Latest</button>
@@ -2665,10 +2674,16 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
       <button class="tb" onclick="cmd('bold')"><b>B</b></button>
       <button class="tb" onclick="cmd('italic')"><i>I</i></button>
       <button class="tb" onclick="cmd('underline')"><u>U</u></button>
+      <button class="tb" onclick="edStrike()" title="Strikethrough"><s>S</s></button>
       <button class="tb" onclick="doHighlight()">▐ Hi</button>
+      <button class="tb" onclick="edLink()" title="Insert link">🔗 Link</button>
       <div class="tb-sep"></div>
       <button class="tb" onclick="cmd('insertUnorderedList')">• List</button>
       <button class="tb" onclick="cmd('insertOrderedList')">1. List</button>
+      <button class="tb" onclick="edIndent(-1)" title="Outdent">⇤ Out</button>
+      <button class="tb" onclick="edIndent(1)" title="Indent">⇥ In</button>
+      <div class="tb-sep"></div>
+      <button class="tb" onclick="edTable()" title="Insert table">▦ Table</button>
       <div class="tb-sep"></div>
       <button class="tb" onclick="fmtBlock('blockquote')">" Quote</button>
       <div class="tb-sep"></div>
@@ -2777,6 +2792,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <span class="eng-stat"><span>👁</span><span id="readViewCnt">0</span></span>
     <span class="eng-stat"><span>↗</span><span id="readShareCnt">0</span></span>
     <div class="eng-gap"></div>
+    <button class="eng-btn cbt-bookmark" id="readBookmarkBtn" onclick="toggleBookmark()" aria-pressed="false" title="Preserve this story"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path class="cbt-book-path" d="M7 3h10a1 1 0 0 1 1 1v17l-6-4.5L6 21V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="cbt-book-label">Preserve</span></button>
     <button class="share-trigger" onclick="openShareModal(_readingId)">
       <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
       Share
@@ -2825,6 +2841,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   <div class="read-related" id="readRelatedWrap" style="display:none">
     <p class="read-related-label">Related articles</p>
     <div class="read-related-grid" id="readRelatedGrid"></div>
+    <div class="cbt-thread" id="readThread" aria-label="Follow the thread"></div>
   </div>
 
   <!-- Back to Archive -->
@@ -2946,10 +2963,28 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <button class="btn btn-ghost btn-sm" onclick="renderAdminDashboard(); renderHomepageAdmin();">↻ Refresh</button>
   </div>
 
-  <div class="adm-tabs">
+  <!-- THE LITERARY STUDY shell (Platform Control preserves Users/Homepage below) -->
+  <div class="study-shell" id="studyShell">
+    <aside class="study-side" id="studySide">
+      <div class="study-brand">✦ <span>Nocturne — The Study</span></div>
+      <nav class="study-nav" id="studyNav" aria-label="Study navigation"></nav>
+      <button class="study-collapse" onclick="document.getElementById('studyShell').classList.toggle('collapsed')" aria-label="Collapse sidebar">⇤ Sidebar</button>
+    </aside>
+    <section class="study-main">
+      <div class="study-topbar">
+        <button class="btn btn-ghost btn-sm" onclick="toggleStudySide()">☰ Menu</button>
+        <button class="study-search-btn" onclick="openStudySearch()">⌕ Search the Study… <kbd>Ctrl K</kbd></button>
+        <button class="btn btn-primary btn-sm" onclick="openQuickCapture()">✦ Quick Capture</button>
+      </div>
+      <div id="studyModule"></div>
+    </section>
+  </div>
+
+  <div class="adm-tabs" style="display:none">
     <button class="adm-tab-btn active" id="admTabBtnUsers" onclick="setAdminTab('users',this)">Users</button>
     <button class="adm-tab-btn" id="admTabBtnHomepage" onclick="setAdminTab('homepage',this)">Homepage</button>
   </div>
+  <div id="studyLegacy" style="display:none">
 
   <div class="adm-tab-panel" id="admTabUsers">
   <!-- Stat cards -->
@@ -3036,6 +3071,104 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
       <button class="btn btn-primary" onclick="saveHomepageSettings()">Save homepage settings</button>
     </div>
   </div>
+</div>
+
+<div class="adm-tab-panel" id="admTabNotes" style="display:none">
+<!-- Personal Notes UI (injected into admin tab panel at runtime by notes.js client) -->
+<div class="pn-wrap" id="pnWrap">
+  <aside class="pn-side">
+    <div class="pn-side-head">
+      <span class="pn-side-title">Personal Notes</span>
+      <button class="btn btn-primary btn-sm" onclick="pnQuickCreate()">+ New note</button>
+    </div>
+    <input class="pn-search" id="pnSearch" type="search" placeholder="Search title or content…" oninput="pnRenderList()">
+    <div class="pn-filters" id="pnFilters">
+      <button class="pn-chip on" data-pnfilter="all" onclick="pnSetFilter('all',this)">All</button>
+      <button class="pn-chip" data-pnfilter="pinned" onclick="pnSetFilter('pinned',this)">📌 Pinned</button>
+      <button class="pn-chip" data-pnfilter="fav" onclick="pnSetFilter('fav',this)">★ Favourite</button>
+      <button class="pn-chip" data-pnfilter="archived" onclick="pnSetFilter('archived',this)">Archived</button>
+    </div>
+    <select class="pn-select" id="pnSort" onchange="pnRenderList()">
+      <option value="updated">Sort: last modified</option>
+      <option value="created">Sort: created</option>
+    </select>
+    <div class="pn-folders" id="pnFolders"></div>
+    <div id="pnTags"></div>
+    <div class="pn-list" id="pnList"></div>
+  </aside>
+  <section class="pn-main" id="pnMain">
+    <div class="pn-empty" id="pnEmpty">✦<br>Select a note, or create one.<br><span>Your notes never leave this private workspace.</span></div>
+    <div id="pnEditor" style="display:none">
+      <div class="pn-ed-head">
+        <input class="pn-title" id="pnTitle" placeholder="Untitled note" oninput="pnDirty()">
+        <span class="pn-save" id="pnSaveState"></span>
+      </div>
+      <div class="pn-toolbar" id="pnToolbar">
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('bold')" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('italic')" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('underline')" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:H2')" title="Heading">H2</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:P')" title="Paragraph">¶</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('insertUnorderedList')" title="Bullet list">•≡</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('insertOrderedList')" title="Numbered list">1≡</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('pnChecklist')" title="Checklist">☑</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('formatBlock:BLOCKQUOTE')" title="Quote">❝</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('pnDivider')" title="Divider">—</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('createLink')" title="Link">🔗</button>
+        <span class="pn-tb-sep"></span>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('undo')" title="Undo (Ctrl+Z)">↩</button>
+        <button onmousedown="event.preventDefault()" onclick="pnCmd('redo')" title="Redo (Ctrl+Y)">↪</button>
+      </div>
+      <div class="pn-canvas" id="pnBody" contenteditable="true" spellcheck="true" oninput="pnDirty()"></div>
+      <div class="pn-meta">
+        <label>Folder <select class="pn-select" id="pnFolderSel" onchange="pnDirty()"></select></label>
+        <label class="pn-tags-field">Tags (comma-separated) <input class="pn-tags" id="pnTagsInput" placeholder="night, ideas" oninput="pnDirty()"></label>
+        <span class="pn-flags">
+          <button class="pn-flag" id="pnPinBtn" onclick="pnFlag('pinned')">📌 Pin</button>
+          <button class="pn-flag" id="pnFavBtn" onclick="pnFlag('favourite')">★ Favourite</button>
+          <button class="pn-flag" id="pnArcBtn" onclick="pnFlag('archived')">Archive</button>
+          <button class="pn-flag danger" onclick="pnDelete()">Delete</button>
+        </span>
+      </div>
+      <div class="pn-conflict" id="pnConflict" style="display:none">
+        ⚠ This note changed in another tab. <button onclick="pnReloadNote()">Reload latest version</button>
+        <span>Your unsaved text is kept in this tab until you reload.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+  </div><!-- /#studyLegacy -->
+</div>
+
+<!-- Quick Capture (Study) -->
+<div class="study-modal-bg" id="qcBg" style="display:none" onclick="if(event.target===this)closeQuickCapture()">
+  <div class="study-modal" role="dialog" aria-label="Quick capture">
+    <h3>Capture, before it fades…</h3>
+    <div class="qc-types" id="qcTypes"></div>
+    <input id="qcTitle" class="study-inp" placeholder="Title">
+    <textarea id="qcBody" class="study-inp" rows="3" placeholder="A few words…"></textarea>
+    <div class="qc-row">
+      <select id="qcExtra" class="study-inp"></select>
+      <button class="btn btn-ghost btn-sm" onclick="closeQuickCapture()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveQuickCapture()">Save to Study</button>
+    </div>
+    <p class="qc-hint">Private — only in your Study. <span id="qcStatus"></span></p>
+  </div>
+</div>
+
+<!-- Global private search (Study) -->
+<div class="study-modal-bg" id="ssBg" style="display:none" onclick="if(event.target===this)closeStudySearch()">
+  <div class="study-modal" role="dialog" aria-label="Search the Study">
+    <h3>Search the Study</h3>
+    <input id="ssInput" class="study-inp" placeholder="Notes, journal, ideas, tasks, research…" oninput="runStudySearch()">
+    <div id="ssResults" class="ss-results"></div>
+    <button class="btn btn-ghost btn-sm" onclick="closeStudySearch()">Close</button>
+  </div>
+</div>
+
+<div class="study-modal-bg" id="mbLightbox" style="display:none" onclick="this.style.display='none'">
+  <img id="mbLightImg" alt="Moodboard image preview">
 </div>
 
 <!-- ════════════════ ACCESS DENIED PAGE ════════════════ -->
@@ -3764,10 +3897,13 @@ let _hpDraft = null;
 
 function setAdminTab(tab, btn){
   document.querySelectorAll('.adm-tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  if(btn) btn.classList.add('active');
+  var _legacy = document.getElementById('studyLegacy'); if(_legacy && !window._studyLegacyMode){ if(document.getElementById('studyShell')) _legacy.style.display='none'; }
   document.getElementById('admTabUsers').style.display = tab==='users' ? '' : 'none';
   document.getElementById('admTabHomepage').style.display = tab==='homepage' ? '' : 'none';
+  var _pnEl = document.getElementById('admTabNotes'); if(_pnEl) _pnEl.style.display = tab==='notes' ? '' : 'none';
   if(tab==='homepage') renderHomepageAdmin();
+  if(tab==='notes'){ if(!curUser || curUser.role!=='admin'){ toast('Personal Notes are admin-only'); setAdminTab('users', document.getElementById('admTabBtnUsers')); } else if(typeof pnLoad==='function') pnLoad(); }
 }
 
 function renderHomepageAdmin(){
@@ -4015,7 +4151,7 @@ function goPage(id) {
     window.scrollTo({top:0, behavior:'instant'});
 
     if (id === 'home')  renderHomeGrid();
-    if (id === 'admin') renderAdminDashboard();
+    if (id === 'admin') { renderAdminDashboard(); if(typeof openStudyModule==='function' && document.getElementById('studyShell')) openStudyModule('overview'); }
     if (id !== 'read') {
       document.getElementById('readBackBtn').style.display = 'none';
     }
@@ -6982,5 +7118,10 @@ renderHomeGrid = function(){
   3. Open this file in Notepad → find <code>REPLACE_WITH_YOUR_BIN_ID</code> and <code>REPLACE_WITH_YOUR_MASTER_KEY</code> → paste yours → save → upload to Netlify
 </div>
 
+<script src="cinematic.js"></script>
+<script src="notes.js"></script>
+<script src="editor-paste.js"></script>
+<script src="study.js"></script>
+<script src="canvas.js"></script>
 </body>
 </html>
