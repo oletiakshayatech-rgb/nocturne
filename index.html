@@ -2644,17 +2644,25 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   <!-- Masonry gallery view -->
   <div class="masonry-gallery" id="masonryGallery" style="display:none"></div>
 
-  <!-- EDITOR -->
-  <div id="editor-wrap">
-    <div class="ed-topbar">
-      <span class="ed-label" id="edLabel">New post</span>
-      <div class="ed-actions">
-        <button class="btn btn-ghost btn-sm" onclick="cancelEdit()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="publishPost()">Publish</button>
-        <span id="saveIndicator" style="font-family:var(--f-nav);font-size:.58rem;letter-spacing:.1em;color:var(--a);opacity:0;transition:opacity .3s;margin-left:.5rem"></span>
-      </div>
-    </div>
-    <div class="ed-toolbar">
+  <!-- WRITING ATELIER -->
+  <div id="editor-wrap" class="writing-atelier">
+    <header class="wa-topbar">
+      <div class="wa-brand"><span class="wa-moon">☾</span><span>NOCTURNE</span><i></i><em>Writing Atelier</em></div>
+      <div class="wa-top-actions"><span class="wa-saved" id="saveIndicator">☁ All changes saved</span><button type="button" onclick="previewWriting()">◎ Preview</button><button type="button" onclick="saveDraft()">✎ Save Draft</button><button type="button" class="wa-submit" onclick="publishPost()">➤ Submit for Review</button><button type="button" onclick="cancelEdit()">•••</button></div>
+    </header>
+    <div class="wa-workspace">
+      <aside class="wa-left">
+        <button type="button" onclick="cancelEdit()">← &nbsp; My Stories</button>
+        <button type="button" class="active">✎ &nbsp; Writing Room</button>
+        <button type="button" onclick="cancelEdit();goPage('blog')">▤ &nbsp; Drafts & Stories</button>
+        <button type="button" onclick="cancelEdit();goPage('admin')">▣ &nbsp; Submissions</button>
+        <button type="button" onclick="cancelEdit();goPage('admin')">▧ &nbsp; Editorial Feedback</button>
+        <button type="button" onclick="document.getElementById('thumbPick').click()">▧ &nbsp; Media Library</button>
+        <button type="button" onclick="cancelEdit();goPage('admin')">⌁ &nbsp; Analytics</button>
+        <div class="wa-author"><span>✦</span><div><b id="waAuthorName">Writer</b><small>Author</small></div></div>
+      </aside>
+      <main class="wa-main">
+        <div class="wa-toolbar-wrap">    <div class="ed-toolbar wa-toolbar">
       <button class="tb" onclick="cmd('undo')">↩ Undo</button>
       <button class="tb" onclick="cmd('redo')">↪ Redo</button>
       <div class="tb-sep"></div>
@@ -2702,30 +2710,17 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
       <button class="tb" onclick="trigImg()">⊕ Image</button>
       <input type="file" id="imgPick" accept="image/*" style="display:none" onchange="insertImgFile(event)">
     </div>
-    <input class="ed-title" id="edTitle" type="text" placeholder="Post title…">
-    <div class="ed-meta">
-      <input id="edTag"      type="text" placeholder="Category (e.g. Essay)">
-      <input id="edAuthor"   type="text" placeholder="Author name">
-      <input id="edSubtitle" type="text" placeholder="Subtitle / short description…" style="flex:2;min-width:200px">
-    </div>
 
-    <!-- Thumbnail picker -->
-    <div class="ed-thumb-row">
-      <div class="ed-thumb-label">
-        <span>Cover thumbnail</span>
-        <span class="ed-thumb-hint">Shown on the card · 16:9 or square works best</span>
-      </div>
-      <div class="ed-thumb-picker" id="edThumbPicker" onclick="document.getElementById('thumbPick').click()">
-        <div class="ed-thumb-preview" id="edThumbPreview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          <span>Click or drag to upload</span>
         </div>
-        <input type="file" id="thumbPick" accept="image/*" style="display:none" onchange="handleThumbPick(event)">
-      </div>
-      <button class="ed-thumb-clear" id="edThumbClear" onclick="clearThumb()" style="display:none">✕ Remove</button>
-    </div>
-    <div class="ed-body" id="edBody" contenteditable="true" data-placeholder="Begin writing…"></div>
-    <!-- Overlay for image selection handles — sits on top of editor, outside contenteditable -->
+        <section class="wa-paper">
+          <div class="wa-paper-meta"><span>DRAFT · NOCTURNE</span><span id="waWordCount">0 words &nbsp; | &nbsp; ~1 min read</span></div>
+              <input class="ed-title wa-title" id="edTitle" type="text" placeholder="Post title…">
+
+          <div class="wa-divider">✦ ───── ☾ ───── ✦</div>
+              <div class="ed-body" id="edBody" contenteditable="true" data-placeholder="Begin writing…"></div>
+
+        </section>
+            <!-- Overlay for image selection handles — sits on top of editor, outside contenteditable -->
     <div id="imgOverlay">
       <div id="imgSelBox"></div>
       <div class="rh" id="rh-nw" data-c="nw"></div>
@@ -2741,8 +2736,49 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
       <input type="file" accept="image/*" onchange="insertImgFile(event)">
       <p>Drop an image here or <em>browse</em></p>
     </div>
-  </div>
 
+            <div class="img-drop" id="imgDrop">
+      <input type="file" accept="image/*" onchange="insertImgFile(event)">
+      <p>Drop an image here or <em>browse</em></p>
+    </div>
+
+      </main>
+      <aside class="wa-right">
+        <div class="wa-tabs"><span class="active">Article</span><span>Blocks</span><span>Style</span></div>
+        <section class="wa-settings">
+          <label class="wa-label">COVER IMAGE</label>
+              <!-- Thumbnail picker -->
+    <div class="ed-thumb-row">
+      <div class="ed-thumb-label">
+        <span>Cover thumbnail</span>
+        <span class="ed-thumb-hint">Shown on the card · 16:9 or square works best</span>
+      </div>
+      <div class="ed-thumb-picker" id="edThumbPicker" onclick="document.getElementById('thumbPick').click()">
+        <div class="ed-thumb-preview" id="edThumbPreview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Click or drag to upload</span>
+        </div>
+        <input type="file" id="thumbPick" accept="image/*" style="display:none" onchange="handleThumbPick(event)">
+      </div>
+      <button class="ed-thumb-clear" id="edThumbClear" onclick="clearThumb()" style="display:none">✕ Remove</button>
+    </div>
+
+          <div class="wa-field-label">TITLE</div><div class="wa-title-hint">Title is edited on the page</div>
+          <div class="wa-field-label">CATEGORY</div>
+          <div class="wa-meta-fields">    <div class="ed-meta">
+      <input id="edTag"      type="text" placeholder="Category (e.g. Essay)">
+      <input id="edAuthor"   type="text" placeholder="Author name">
+      <input id="edSubtitle" type="text" placeholder="Subtitle / short description…" style="flex:2;min-width:200px">
+    </div>
+
+</div>
+          <div class="wa-settings-note">Your cover image appears on story cards, featured sections and article previews.</div>
+          <div class="wa-reading-tools"><span>TYPEWRITER WRITING</span><label><input type="checkbox" id="waTypewriter" checked> <i></i></label></div>
+          <div class="wa-reading-tools"><span>FOCUS MODE</span><button type="button" onclick="document.getElementById('waPaperFocus').classList.toggle('wa-focus')">Toggle</button></div>
+        </section>
+      </aside>
+    </div>
+  </div>
   <!-- POSTS -->
   <div class="search-status" id="blogSearchStatus">
     <span class="search-status-glyph">✦</span>
@@ -4234,15 +4270,59 @@ function handleWrite() {
 ══════════════════════════════════════ */
 let editingId = null;
 
+function previewWriting(){
+  const title=document.getElementById('edTitle').value.trim()||'Untitled story';
+  const body=document.getElementById('edBody').innerHTML;
+  const article=document.getElementById('readArticle');
+  if(article)article.innerHTML=body;
+  const rt=document.getElementById('readTitle');if(rt)rt.textContent=title;
+  goPage('read');
+}
+async function saveDraft(){
+  const canWrite=curUser&&(curUser.role==='admin'||curUser.role==='approved');
+  if(!canWrite)return;
+  const title=document.getElementById('edTitle').value.trim();
+  const edBody=document.getElementById('edBody');
+  const body=edBody.innerHTML.trim();
+  if(!title&&!body){toast('Start with a title or a few lines first');return;}
+  const posts=loadPosts();
+  const d=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const tag=document.getElementById('edTag').value.trim()||'Essay';
+  const author=document.getElementById('edAuthor').value.trim()||curUser.name||'Anonymous';
+  const subtitle=document.getElementById('edSubtitle').value.trim();
+  const thumbnail=_thumbData?await compressForCloud(_thumbData,800,.72):null;
+  const clone=edBody.cloneNode(true);
+  clone.querySelectorAll('.img-handle,.img-drag-hint').forEach(el=>el.remove());
+  clone.querySelectorAll('.img-wrap').forEach(w=>w.classList.remove('selected','dragging'));
+  const cleanBody=clone.innerHTML.trim();
+  if(editingId!==null){
+    const i=posts.findIndex(p=>p.id===editingId);
+    if(i>-1)posts[i]={...posts[i],title,tag,author,subtitle,body:cleanBody,status:'draft',updated:d,updatedTs:Date.now(),thumbnail:thumbnail!==null?thumbnail:posts[i].thumbnail};
+  }else{
+    const id=Date.now();
+    posts.unshift({id,title,tag,author,subtitle,body:cleanBody,thumbnail,status:'draft',date:d,ts:Date.now(),featured:false,pick:false});
+    const e=loadEng(),key=String(id);if(!e[key])e[key]={likes:0,views:0,shares:0,likedBy:[],comments:[]};
+    if(!_cache)_cache={...EMPTY_DB};_cache.eng=e;
+    try{localStorage.setItem('nct_eng',JSON.stringify(e))}catch(ex){}
+    editingId=id;
+  }
+  if(!_cache)_cache={...EMPTY_DB};_cache.posts=posts;_dirty=true;
+  try{localStorage.setItem('nct_posts',JSON.stringify(posts))}catch(ex){}
+  clearTimeout(_writeTimer);
+  try{await writeNow();toast('Draft saved ✓');showSaveIndicator('☁ Draft saved')}catch(e){toast('Draft saved locally; cloud sync failed')}
+}
 function openEditor() {
   const ew = document.getElementById('editor-wrap');
   ew.style.display = 'block';
+  ew.classList.add('wa-open');
+  document.getElementById('waAuthorName').textContent = curUser?.name || curUser?.email || 'Writer';
   document.getElementById('edLabel').textContent = 'New post';
   editingId = null; clearEd();
   setTimeout(()=>ew.scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
 function cancelEdit() {
   document.getElementById('editor-wrap').style.display='none';
+  document.getElementById('editor-wrap').classList.remove('wa-open');
   editingId=null; clearEd();
 }
 function clearEd() {
@@ -5156,13 +5236,13 @@ async function publishPost() {
     const i = posts.findIndex(p=>p.id===editingId);
     if (i > -1) {
       posts[i] = {
-        ...posts[i], title, tag, author, subtitle, body, updated: d, updatedTs: Date.now(),
+        ...posts[i], title, tag, author, subtitle, body, status:'published', updated: d, updatedTs: Date.now(),
         thumbnail: thumbnail !== null ? thumbnail : posts[i].thumbnail
       };
     }
   } else {
     const id = Date.now();
-    posts.unshift({id, title, tag, author, subtitle, body, thumbnail, date: d, ts: Date.now(), featured:false, pick:false});
+    posts.unshift({id, title, tag, author, subtitle, body, thumbnail, status:'published', date: d, ts: Date.now(), featured:false, pick:false});
     // Init engagement inline — don't call patchEng which triggers _scheduleWrite
     const e = loadEng();
     const key = String(id);
