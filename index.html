@@ -2432,8 +2432,8 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 <link rel="stylesheet" href="notes-ui.css">
 <link rel="stylesheet" href="study.css?v=20261226">
 <link rel="stylesheet" href="canvas.css">
-<link rel="stylesheet" href="writer-dashboard.css?v=2">
-</head>
+<link rel="stylesheet" href="writer-dashboard.css?v=3">
+<style>.read-article.has-article-background{position:relative;isolation:isolate;background-color:#090909}.read-article.has-article-background:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(9,9,9,var(--nct-bg-overlay)),rgba(9,9,9,var(--nct-bg-overlay))),var(--nct-bg-image);background-size:cover,var(--nct-bg-size);background-position:center,var(--nct-bg-position);background-repeat:no-repeat;opacity:var(--nct-bg-opacity)}.read-article.has-article-background>*{position:relative}</style></head>
 <body>
 <div id="cbtBeam" class="light-drift" aria-hidden="true"><span class="light-drift-glow"><span class="light-drift-soft"></span></span></div>
 <div id="doorOverlay" aria-hidden="true"><div class="door-glow"></div><div class="door-ring"></div><div class="door-word">Open a Door</div></div>
@@ -5725,6 +5725,12 @@ function openPost(id, fromPage){
   // Article — everyone can read
   const articleEl = document.getElementById('readArticle');
   articleEl.innerHTML = p.body;
+  articleEl.classList.toggle('has-article-background', !!p.backgroundImage);
+  articleEl.style.setProperty('--nct-bg-image', p.backgroundImage ? 'url("' + String(p.backgroundImage).replace(/["\\\\]/g, '') + '")' : 'none');
+  articleEl.style.setProperty('--nct-bg-opacity', String(Math.max(0, Math.min(1, Number(p.backgroundOpacity ?? .35)))));
+  articleEl.style.setProperty('--nct-bg-overlay', String(Math.max(0, Math.min(.95, Number(p.backgroundOverlay ?? .55)))));
+  articleEl.style.setProperty('--nct-bg-position', p.backgroundPosition || 'center center');
+  articleEl.style.setProperty('--nct-bg-size', p.backgroundSize === 'contain' ? 'contain' : 'cover');
   // Lazy-load images inside the article body (the hero image above is
   // already visible on open, so it's deliberately excluded from this).
   articleEl.querySelectorAll('img:not([loading])').forEach(img=> img.setAttribute('loading','lazy'));
@@ -7208,6 +7214,6 @@ renderHomeGrid = function(){
 <script src="editor-paste.js"></script>
 <script src="study.js?v=20261226"></script>
 <script src="canvas.js"></script>
-<script src="writer-dashboard.js?v=2"></script>
+<script src="writer-dashboard.js?v=3"></script>
 </body>
 </html>
