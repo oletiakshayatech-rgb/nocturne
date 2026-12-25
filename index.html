@@ -2426,6 +2426,23 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   .noct-card{ transition:none; }
   .noct-card:hover{ transform:none; }
 }
+
+/* Blog search clear control — discreet, in-field, hidden until needed */
+.bt-search{ position:relative; }
+.bt-search input{ padding-right:3.2rem; }
+.bt-search .cbt-search-clear{
+  position:absolute; right:.65rem; top:50%; transform:translateY(-50%);
+  display:none; align-items:center; justify-content:center;
+  width:1.9rem; height:1.9rem; padding:0;
+  border:1px solid rgba(201,168,124,.28); border-radius:50%;
+  background:rgba(201,168,124,.07); color:var(--a);
+  font:400 1rem/1 var(--f-nav); cursor:pointer;
+  transition:background .25s ease, color .25s ease, border-color .25s ease;
+}
+.bt-search .cbt-search-clear.is-visible{ display:flex; }
+.bt-search .cbt-search-clear:hover{
+  background:rgba(201,168,124,.16); border-color:var(--a); color:var(--ah);
+}
 </style>
 <link rel="stylesheet" href="cinematic.css">
 <link rel="stylesheet" href="editor.css">
@@ -5444,7 +5461,27 @@ function setBlogSort(s){
   renderPosts();
 }
 let _searchDebounce = null;
+function updateBlogSearchClear(){
+  const input = document.getElementById('blogSearch');
+  const clear = document.getElementById('blogSearchClear');
+  if(!input || !clear) return;
+  const visible = input.value.length > 0;
+  clear.classList.toggle('is-visible', visible);
+  clear.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+
+function clearBlogSearch(event){
+  if(event) event.preventDefault();
+  const input = document.getElementById('blogSearch');
+  if(!input) return;
+  input.value = '';
+  updateBlogSearchClear();
+  onSearchInput();
+  input.focus();
+}
+
 function onSearchInput(){
+  updateBlogSearchClear();
   const raw = (document.getElementById('blogSearch')?.value || '').trim().toLowerCase();
   clearTimeout(_searchDebounce);
   if(_shelfSelectedCat) reshelveBook();
