@@ -2973,6 +2973,12 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <button class="btn btn-ghost btn-sm" onclick="renderAdminDashboard(); renderHomepageAdmin();">↻ Refresh</button>
   </div>
 
+  <section id="admWriterReview" class="adm-table-wrap" style="margin:18px 0;padding:22px;border:1px solid #806747;background:#15120f;color:#eee5d5">
+    <div class="adm-table-header"><span class="adm-table-title">Writer submissions</span><button class="btn btn-ghost btn-sm" onclick="renderWriterReviewQueue()">↻ Refresh</button></div>
+    <p style="color:#aa987c;font-size:12px;margin:8px 0 16px">Review manuscripts submitted by approved writers. Approval publishes the story to the public blog.</p>
+    <div id="admWriterReviewList"><p style="color:#aa987c">Loading submissions…</p></div>
+  </section>
+
   <!-- THE LITERARY STUDY shell (Platform Control preserves Users/Homepage below) -->
   <div class="study-shell" id="studyShell">
     <aside class="study-side" id="studySide">
