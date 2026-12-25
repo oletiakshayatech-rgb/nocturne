@@ -5704,7 +5704,7 @@ function openPost(id, fromPage){
   // Hero banner
   const heroImg = document.getElementById('readHeroImg');
   if(p.thumbnail){
-    heroImg.src = p.thumbnail; heroImg.style.display = 'block';
+    heroImg.src = p.thumbnail; heroImg.alt = p.coverAlt || p.title || 'Article cover'; heroImg.style.display = 'block';
     document.getElementById('readHero').style.height = '420px';
   } else {
     heroImg.style.display = 'none';
