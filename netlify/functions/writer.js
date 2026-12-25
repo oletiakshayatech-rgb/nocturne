@@ -56,6 +56,10 @@ exports.handler=async e=>{
    const f=b.file||{},data=String(f.data||'');if(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>750000) return out(400,{error:'Use a supported image under 550 KB.'});
    db.writerMedia=safeArray(db.writerMedia);const item={id:'wm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),owner:u.sub,name:sanitizeText(f.name,120)||'Untitled image',kind:['cover','background','inline','illustration','other'].includes(f.kind)?f.kind:'other',data,alt:sanitizeText(f.alt,300),attribution:sanitizeText(f.attribution,300),createdAt:new Date().toISOString()};db.writerMedia.push(item);await writeDb(store,db);return out(200,{media:item});
   }
+  if(action==='media-update'){
+   const item=safeArray(db.writerMedia).find(x=>x.id===b.id&&x.owner===u.sub);if(!item)return out(404,{error:'Media not found'});
+   const meta=b.meta||{};item.name=sanitizeText(meta.name,120)||item.name;item.kind=['cover','background','inline','illustration','video','other'].includes(meta.kind)?meta.kind:item.kind;item.alt=sanitizeText(meta.alt,300);item.attribution=sanitizeText(meta.attribution,300);item.updatedAt=new Date().toISOString();await writeDb(store,db);return out(200,{media:item});
+  }
   if(action==='media-delete'){
    const item=safeArray(db.writerMedia).find(x=>x.id===b.id&&x.owner===u.sub);if(!item)return out(404,{error:'Media not found'});
    const used=mine.some(d=>[d.cover,d.backgroundImage,d.body].some(v=>String(v||'').includes(item.data)))||safeArray(db.posts).some(p=>ownPost(p,u)&&[p.thumbnail,p.coverImage,p.backgroundImage,p.body].some(v=>String(v||'').includes(item.data)));
