@@ -5649,6 +5649,26 @@ function buildPostHTML(p, canWrite, isAdmin){
 /* ══════════════════════════════════════
    OPEN POST — full-page read view
 ══════════════════════════════════════ */
+/* Open a Door: choose a random story from the public archive. */
+let _lastDoorPostId = null;
+function openDoor() {
+  const posts = loadPosts().filter(post => post && post.id != null);
+  if (!posts.length) {
+    toast('The archive is still quiet — no stories to open yet.');
+    return;
+  }
+  const choices = posts.length > 1
+    ? posts.filter(post => String(post.id) !== String(_lastDoorPostId))
+    : posts;
+  const chosen = choices[Math.floor(Math.random() * choices.length)];
+  if (!chosen) {
+    toast('No story could be opened right now. Please try again.');
+    return;
+  }
+  _lastDoorPostId = chosen.id;
+  openPost(chosen.id, 'home');
+}
+
 let _readingId   = null;
 let _readingFrom = 'blog';
 
