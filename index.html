@@ -2432,6 +2432,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 <link rel="stylesheet" href="notes-ui.css">
 <link rel="stylesheet" href="study.css?v=20261226">
 <link rel="stylesheet" href="canvas.css">
+<link rel="stylesheet" href="writer-dashboard.css?v=1">
 </head>
 <body>
 <div id="cbtBeam" class="light-drift" aria-hidden="true"><span class="light-drift-glow"><span class="light-drift-soft"></span></span></div>
@@ -2515,6 +2516,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <li id="nl-write" style="display:none">
       <button class="nav-pill nav-pill-solid" onclick="handleWrite()">Write</button>
     </li>
+    <li id="nl-writer" style="display:none"><a href="#" data-page="writer" onclick="goPage('writer');return false">Writer Studio</a></li>
     <!-- Admin Dashboard link -->
     <li id="nl-admin" style="display:none">
       <a href="#" data-page="admin" onclick="goPage('admin');return false" style="position:relative">
@@ -3180,6 +3182,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 </div>
 
 <!-- ════════════════ ACCESS DENIED PAGE ════════════════ -->
+<div class="page" id="page-writer"><div id="writer-root"></div></div>
 <div class="page" id="page-denied">
   <div class="denied-icon">🔒</div>
   <h1 class="denied-h">Access Denied</h1>
@@ -3757,6 +3760,7 @@ function updateNav() {
   document.getElementById('nl-user').style.display   = guest ? 'none' : '';
   document.getElementById('nl-write').style.display  = canWrite ? '' : 'none';
   document.getElementById('nl-admin').style.display  = admin ? '' : 'none';
+  const writerLink=document.getElementById('nl-writer'); if(writerLink) writerLink.style.display=canWrite?'':'none';
   document.getElementById('writeBtnPage').style.display  = canWrite ? '' : 'none';
 
   // Show "Apply to write" note for guests and non-approved users
@@ -4181,6 +4185,7 @@ const PAGE_FADE_MS = 0; // Light Drift: navigation is immediate — no fade-out 
 function goPage(id) {
   if (id === 'denied') { id = 'home'; } // never show Access Denied page
   if (id === 'admin' && curUser?.role !== 'admin') { toast('Admin access only'); return; }
+  if (id === 'writer' && !['approved','admin'].includes(curUser?.role)) { toast('Approved writer access only'); return; }
 
   const next = document.getElementById('page-'+id);
   if (!next) return;
@@ -4200,6 +4205,7 @@ function goPage(id) {
 
     if (id === 'home')  renderHomeGrid();
     if (id === 'admin') { renderAdminDashboard(); if(typeof openStudyModule==='function' && document.getElementById('studyShell')) openStudyModule('overview'); }
+    if (id === 'writer' && window.NocturneWriter) NocturneWriter.init();
     if (id !== 'read') {
       document.getElementById('readBackBtn').style.display = 'none';
     }
@@ -7195,5 +7201,6 @@ renderHomeGrid = function(){
 <script src="editor-paste.js"></script>
 <script src="study.js?v=20261226"></script>
 <script src="canvas.js"></script>
+<script src="writer-dashboard.js?v=1"></script>
 </body>
 </html>
