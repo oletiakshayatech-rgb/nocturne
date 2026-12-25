@@ -2648,7 +2648,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
   <div id="editor-wrap" class="writing-atelier">
     <span id="edLabel" hidden>New post</span><header class="wa-topbar">
       <div class="wa-brand"><span class="wa-moon">☾</span><span>NOCTURNE</span><i></i><em>Writing Atelier</em></div>
-      <div class="wa-top-actions"><span class="wa-saved" id="saveIndicator">☁ All changes saved</span><button type="button" onclick="previewWriting()">◎ Preview</button><button type="button" onclick="saveDraft()">✎ Save Draft</button><button type="button" class="wa-submit" onclick="publishPost()">➤ Submit for Review</button><button type="button" onclick="cancelEdit()">•••</button></div>
+      <div class="wa-top-actions"><span class="wa-saved" id="saveIndicator">☁ All changes saved</span><button type="button" onclick="previewWriting()">◎ Preview</button><button type="button" onclick="saveDraft()">✎ Save Draft</button><button type="button" class="wa-submit" onclick="publishPost()">➤ Publish Story</button><button type="button" onclick="cancelEdit()">•••</button></div>
     </header>
     <div class="wa-workspace">
       <aside class="wa-left">
@@ -4270,6 +4270,13 @@ function handleWrite() {
 ══════════════════════════════════════ */
 let editingId = null;
 
+function updateWaWordCount(){
+ const body=document.getElementById('edBody'),out=document.getElementById('waWordCount');
+ if(!body||!out)return;
+ const words=(body.innerText||'').trim().split(/\s+/).filter(Boolean).length;
+ out.textContent=words.toLocaleString()+' words  |  ~'+Math.max(1,Math.ceil(words/200))+' min read';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='edBody')updateWaWordCount();if(e.target&&e.target.id==='edTitle')updateWaWordCount()});
 function previewWriting(){
   const title=document.getElementById('edTitle').value.trim()||'Untitled story';
   const body=document.getElementById('edBody').innerHTML;
@@ -5316,7 +5323,8 @@ function editPost(id){
   if(!canWrite) return;
   const p=loadPosts().find(p=>p.id===id); if(!p) return;
   const ew=document.getElementById('editor-wrap');
-  ew.style.display='block';
+  ew.style.display='block';ew.classList.add('wa-open');document.body.classList.add('wa-active');
+  const waName=document.getElementById('waAuthorName');if(waName)waName.textContent=curUser?.name||curUser?.email||'Writer';
   document.getElementById('edLabel').textContent='Editing: '+p.title;
   document.getElementById('edTitle').value=p.title;
   document.getElementById('edTag').value=p.tag||'';
