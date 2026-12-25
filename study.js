@@ -31,6 +31,33 @@ function renderStudyNav(){
         return '<button class="study-nav-item'+(studyCurrent===it[0]?' on':'')+'" onclick="openStudyModule(\''+it[0]+'\')">'+studyEsc(it[1])+'</button>';
       }).join('')+'</div>';
   }).join('');
+  renderStudySidebarDesk();
+}
+
+async function renderStudySidebarDesk(){
+  var host=document.getElementById('studySideDesk'); if(!host) return;
+  host.innerHTML='<div class="study-side-loading">Gathering your notes…</div>';
+  try{
+    var results=await Promise.all([studyList('tasks'),studyList('meetings')]);
+    if(!host.isConnected) return;
+    var tasks=results[0]||[], meetings=results[1]||[];
+    var pending=tasks.filter(function(t){return !t.done;}).sort(function(a,b){
+      var rank={'Urgent':0,'High':1,'Normal':2,'Low':3};
+      return (rank[a.priority]??2)-(rank[b.priority]??2) || String(a.due||'9999').localeCompare(String(b.due||'9999'));
+    }).slice(0,4);
+    var latest=meetings.slice().sort(function(a,b){return String(b.date||b.updatedAt||'').localeCompare(String(a.date||a.updatedAt||''));})[0];
+    var taskHtml=pending.length?pending.map(function(t){
+      var id=String(t.id||'').replace(/[^a-zA-Z0-9_-]/g,'');
+      return '<label class="study-side-task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="tkToggle(\\''+id+'\\',this.checked)"><span><b>'+studyEsc(t.title||'Untitled task')+'</b><small>'+(t.due?'Due '+studyEsc(t.due):studyEsc(t.priority||'Normal'))+'</small></span></label>';
+    }).join(''):'<p class="study-side-quiet">Nothing waiting on your list. Enjoy the quiet.</p>';
+    var meetingText=latest?studyPlain(latest.body||latest.agenda||latest.decisions||latest.followUp||'').trim():'';
+    if(latest&&latest.decisions&&latest.body) meetingText=studyPlain(latest.body)+'\\nDecisions: '+studyPlain(latest.decisions);
+    if(meetingText.length>260) meetingText=meetingText.slice(0,257)+'…';
+    host.innerHTML='<section class="study-side-sticky"><div class="study-side-note-head"><span>TODAY’S DESK</span><b>✦</b></div><h3>Little things to do</h3><div class="study-side-task-list">'+taskHtml+'</div><button class="study-side-link" onclick="openStudyModule(\\'tasks\\')">Open full to-do list ↗</button></section>'+
+      '<section class="study-side-memo"><div class="study-side-note-head"><span>MEETING MEMO</span><b>✎</b></div><h3>'+(latest?studyEsc(latest.title||'Meeting notes'):'A place for the details')+'</h3><div class="study-side-memo-text">'+(meetingText?studyEsc(meetingText):'Your latest meeting notes will appear here — decisions, reminders and the little details worth keeping.')+'</div><div class="study-side-memo-meta">'+(latest?studyEsc(latest.date||'Recently saved'):'NOTES STAY VISIBLE')+'</div><button class="study-side-link" onclick="openStudyModule(\\'meetings\\')">Open meeting notes ↗</button></section>';
+  }catch(e){
+    if(host.isConnected) host.innerHTML='<section class="study-side-memo"><div class="study-side-note-head"><span>YOUR DESK</span><b>✦</b></div><p class="study-side-quiet">Your private desk could not load.</p><button class="study-side-link" onclick="renderStudySidebarDesk()">Try again ↻</button></section>';
+  }
 }
 
 async function studyApi(body){
@@ -46,7 +73,7 @@ async function studyList(col){
   if(!r.ok) throw new Error('Study module unavailable ('+r.status+')');
   var d=await r.json(); studyCache[col]=d.records||[]; return studyCache[col];
 }
-function studyInvalidate(col){ delete studyCache[col]; }
+function studyInvalidate(col){ delete studyCache[col]; if(col==='tasks'||col==='meetings') renderStudySidebarDesk(); }
 
 function openStudyModule(name){
   window._studyLegacyMode=false;
