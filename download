@@ -1,0 +1,15 @@
+# Secrets — never commit. Values belong ONLY in Netlify env vars
+# (Site configuration → Environment variables) or a local .env.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling / OS noise
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Build/update artifacts (regenerated, not source)
+*.zip

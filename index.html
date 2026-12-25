@@ -104,11 +104,16 @@ h4, h5, h6 {
    ╚══════════════════════════════════════════════╝ */
 .page {
   display: none; min-height: 100vh; padding-top: 68px;
-  opacity: 0; transform: translateY(14px);
-  transition: opacity .38s var(--ease), transform .38s var(--ease);
+  /* Light Drift base: opacity only — never transform the whole page */
+  opacity: 0;
+  transition: opacity .38s var(--ease);
 }
 .page.active { display: block; }
-.page.active.page-visible { opacity: 1; transform: translateY(0); }
+.page.active.page-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: none; opacity: 1; }
+  .page.active.page-visible { opacity: 1; }
+}
 #page-home { padding-top: 0; }
 
 /* ╔══════════════════════════════════════════════╗
@@ -1647,6 +1652,8 @@ textarea.c-inp { resize: vertical; min-height: 72px; line-height: 1.65; }
 }
 .field input:focus { border-color: var(--a); }
 .field input::placeholder { color: var(--tm); }
+.remember-row { display:flex; align-items:center; gap:.5rem; font-family:var(--f-nav); font-size:.72rem; letter-spacing:.04em; color:var(--tm); margin:-.35rem 0 1.1rem; cursor:pointer; }
+.remember-row input { accent-color:var(--a); width:15px; height:15px; cursor:pointer; }
 
 /* Tab switcher inside modal */
 .modal-tabs { display: flex; gap: 0; margin-bottom: 1.6rem; border-bottom: 1px solid var(--bf); }
@@ -2427,7 +2434,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 <link rel="stylesheet" href="canvas.css">
 </head>
 <body>
-<div id="cbtBeam" aria-hidden="true"><span class="cbt-beam-core"></span></div>
+<div id="cbtBeam" class="light-drift" aria-hidden="true"><span class="light-drift-glow"><span class="light-drift-soft"></span></span></div>
 <div id="doorOverlay" aria-hidden="true"><div class="door-glow"></div><div class="door-ring"></div><div class="door-word">Open a Door</div></div>
 
 <!-- ✨ Intro reveal splash -->
@@ -2520,7 +2527,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 </nav>
 
 <!-- ════════════════ HOME ════════════════ -->
-<div class="page active" id="page-home">
+<div class="page active page-visible" id="page-home">
   <div class="hero-bg"></div>
   <div class="hero-rule"></div>
   <p class="hero-kicker">A curated literary space</p>
@@ -2928,6 +2935,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <div id="formLogin">
       <div class="field"><label>Email</label><input type="email"    id="liEmail" placeholder="your@email.com" autocomplete="username"></div>
       <div class="field"><label>Password</label><input type="password" id="liPass"  placeholder="••••••••"     autocomplete="current-password"></div>
+      <label class="remember-row" for="liRemember"><input type="checkbox" id="liRemember"> Remember me</label>
       <div class="modal-acts">
         <button class="btn btn-ghost btn-sm" onclick="closeAuth()">Cancel</button>
         <button class="btn btn-primary btn-sm" onclick="doLogin()">Sign in</button>
@@ -2938,7 +2946,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
     <div id="formSignup" style="display:none">
       <div class="field"><label>Display name</label><input type="text"  id="suName"  placeholder="Your name"></div>
       <div class="field"><label>Email</label>        <input type="email" id="suEmail" placeholder="your@email.com" autocomplete="email"></div>
-      <div class="field"><label>Password</label>     <input type="password" id="suPass" placeholder="Min 6 characters" autocomplete="new-password"></div>
+      <div class="field"><label>Password</label>     <input type="password" id="suPass" placeholder="Min 8 characters" autocomplete="new-password"></div>
       <div class="modal-acts">
         <button class="btn btn-ghost btn-sm" onclick="closeAuth()">Cancel</button>
         <button class="btn btn-primary btn-sm" onclick="doSignup()">Create account</button>
@@ -3245,12 +3253,14 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
      JAVASCRIPT
 ════════════════════════════════════════════ -->
 <script>
+var __nctAddELidx = (typeof window.addEventListener==="function" ? window.addEventListener.bind(window) : function(t,f,o){ return EventTarget.prototype.addEventListener.call(window,t,f,o); });
 /* ══════════════════════════════════════
    DATA LAYER
    Password hashing/verification and session-token signing now happen
    entirely server-side (admin.js / save.js) using ADMIN_KEY, a secret
    that only exists in Netlify environment variables. The client never
    computes or stores a password hash.
+<%NCT_GLOBALS%>
 ══════════════════════════════════════ */
 const ADMIN_EMAIL = 'oletiakshayablog@gmail.com';
 let curUser = null; // set by initSession() from sessionStorage
@@ -3308,6 +3318,7 @@ async function fsSetPosts(posts) {
   const postsForCloud = await stripThumbnails(posts || []);
   const r = await fetch(SAVE_ENDPOINT, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({ type: 'posts', posts: postsForCloud }),
   });
@@ -3334,6 +3345,7 @@ async function fsSetEngagement(eng) {
 async function fsSetHomepage(homepage) {
   const r = await fetch(SAVE_ENDPOINT, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify({ type: 'homepage', homepage }),
   });
@@ -3359,7 +3371,8 @@ async function stripThumbnails(posts) {
   return Promise.all(posts.map(async p => {
     const copy = {...p};
     if (copy.thumbnail) {
-      copy.thumbnail = await compressForCloud(copy.thumbnail);
+      const compressed = await compressForCloud(copy.thumbnail);
+      copy.thumbnail = compressed || copy.thumbnail;
     }
     // Also compress any full-resolution images embedded in the post body —
     // these were only compressed to ~1200px/82% at insert time, which can
@@ -3589,7 +3602,7 @@ function handleSessionExpiry(){
 
 async function loadUsersRemote() {
   try {
-    const r = await fetch(ADMIN_ENDPOINT, { headers: { ...authHeaders() } });
+    const r = await fetch(ADMIN_ENDPOINT, { credentials: 'include', headers: { ...authHeaders() } });
     if (!r.ok) {
       if (r.status === 401) { handleSessionExpiry(); return []; }
       throw new Error(`Users read ${r.status}`);
@@ -3605,6 +3618,7 @@ async function adminUserAction(action, email, extra) {
   try {
     const r = await fetch(ADMIN_ENDPOINT, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ action, email, ...extra }),
     });
@@ -3636,6 +3650,23 @@ function patchEng(id, fn) {
 }
 
 function showLoadingOverlay(){ /* no-op */ }
+
+async function restoreRememberedSession() {
+  /* Remember Me: ask the server who the session cookie belongs to.
+     Runs only when there is no legacy sessionStorage session. */
+  if (curUser) return;
+  try {
+    const r = await fetch(ADMIN_ENDPOINT, { credentials: 'include' });
+    if (!r.ok) return;
+    const d = await r.json().catch(() => ({}));
+    if (d && d.email && d.role) {
+      curUser = { email: d.email, name: d.name, role: d.role };
+      sessionStorage.setItem('nct_sess', JSON.stringify(curUser));
+      updateNav();
+      if (typeof renderPosts === 'function') renderPosts();
+    }
+  } catch(e) { /* no cookie / offline — stay signed out */ }
+}
 
 function initSession() {
   // Force-clear any stale session that has denied/revoked status
@@ -3783,6 +3814,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 async function doLogin() {
   const email = document.getElementById('liEmail').value.trim().toLowerCase();
   const pass  = document.getElementById('liPass').value;
+  const remember = !!document.getElementById('liRemember')?.checked;
   const err   = document.getElementById('authErr');
   err.classList.remove('show');
 
@@ -3795,8 +3827,9 @@ async function doLogin() {
   try {
     const r = await fetch(ADMIN_ENDPOINT, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', email, password: pass }),
+      body: JSON.stringify({ action: 'login', email, password: pass, remember }),
     });
     resp = await r.json().catch(()=>({}));
     if (!r.ok) {
@@ -3811,8 +3844,11 @@ async function doLogin() {
     return;
   }
 
-  AUTH_TOKEN = resp.token;
-  sessionStorage.setItem('nct_token', AUTH_TOKEN);
+  /* The durable credential is the server-set HttpOnly cookie; the
+     bearer token is kept only for backward-compatible same-session
+     calls. No token is ever written to localStorage. */
+  AUTH_TOKEN = resp.token || null;
+  if (AUTH_TOKEN) sessionStorage.setItem('nct_token', AUTH_TOKEN);
   curUser = { email: resp.email || email, name: resp.name, role: resp.role };
   sessionStorage.setItem('nct_sess', JSON.stringify(curUser));
   closeAuth(); updateNav(); renderPosts();
@@ -3836,7 +3872,7 @@ async function doSignup() {
 
   if (!name)  { err.textContent='Enter your name.'; err.classList.add('show'); return; }
   if (!email) { err.textContent='Enter a valid email.'; err.classList.add('show'); return; }
-  if (pass.length < 6) { err.textContent='Password must be at least 6 characters.'; err.classList.add('show'); return; }
+  if (pass.length < 8) { err.textContent='Password must be at least 8 characters.'; err.classList.add('show'); return; }
 
   // Account creation (and password hashing) happens server-side —
   // save.js/admin.js never trust a client-supplied hash.
@@ -3874,7 +3910,17 @@ function simulateAdminEmail(name, email) {
   toast(`New writer request from ${name} — check Admin Panel`);
 }
 
-function doLogout() {
+async function doLogout() {
+  /* Server-side invalidation first (revokes the persistent session
+     and clears its cookie), then clear local state. */
+  try {
+    await fetch(ADMIN_ENDPOINT, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ action: 'logout' }),
+    });
+  } catch(e) { /* offline logout still clears locally */ }
   curUser = null;
   AUTH_TOKEN = null;
   sessionStorage.removeItem('nct_sess');
@@ -4130,7 +4176,7 @@ function closeAdminPanel() { goPage('blog'); }
 /* ══════════════════════════════════════
    NAV / PAGES
 ══════════════════════════════════════ */
-const PAGE_FADE_MS = 320; // cinematic cross-fade duration (300–500ms range)
+const PAGE_FADE_MS = 0; // Light Drift: navigation is immediate — no fade-out wait
 
 function goPage(id) {
   if (id === 'denied') { id = 'home'; } // never show Access Denied page
@@ -4144,8 +4190,10 @@ function goPage(id) {
 
   const showNext = () => {
     next.classList.add('active');
-    void next.offsetWidth; // force reflow so the fade-in transition fires
-    requestAnimationFrame(()=> next.classList.add('page-visible'));
+    /* Light Drift: the arriving page settles with a barely-there opacity
+       fade only (no translateY — that read as a jump). The warm light
+       drift itself lives behind the content in cinematic.css. */
+    next.classList.add('page-visible');
 
     // Always land at the top of the new page — never mid-scroll
     window.scrollTo({top:0, behavior:'instant'});
@@ -4159,12 +4207,15 @@ function goPage(id) {
   };
 
   if (cur && cur !== next) {
-    // Fade out the current page, then fade the next one in
+    // Light Drift: swap instantly — no fade-out wait, no blank frame.
+    // cur loses .page-visible but keeps .active until the swap below,
+    // so there is never a moment with two visible pages or zero.
     cur.classList.remove('page-visible');
-    setTimeout(()=>{
-      cur.classList.remove('active');
-      showNext();
-    }, PAGE_FADE_MS);
+    cur.classList.remove('active');
+    /* If the destination was previously visited it may still carry a
+       stale .page-visible; drop it so its fade-in replays cleanly. */
+    next.classList.remove('page-visible');
+    showNext();
   } else {
     showNext();
   }
@@ -4511,8 +4562,8 @@ function posOverlay(){
 }
 
 // Reposition overlay on scroll or resize
-window.addEventListener('scroll',()=>{ if(_selImg) posOverlay(); }, true);
-window.addEventListener('resize',()=>{ if(_selImg) posOverlay(); });
+__nctAddELidx('scroll',()=>{ if(_selImg) posOverlay(); }, true);
+__nctAddELidx('resize',()=>{ if(_selImg) posOverlay(); });
 
 /* ── Toolbar position (fixed, near image) ── */
 function showImgTb(){
@@ -5372,11 +5423,11 @@ function wireLibCarousel(){
   car.addEventListener('mousedown', e=>{
     dragging=true; startX=e.clientX; startScroll=car.scrollLeft; car.classList.add('dragging');
   });
-  window.addEventListener('mousemove', e=>{
+  __nctAddELidx('mousemove', e=>{
     if(!dragging) return;
     car.scrollLeft = startScroll - (e.clientX - startX);
   });
-  window.addEventListener('mouseup', ()=>{ dragging=false; car.classList.remove('dragging'); });
+  __nctAddELidx('mouseup', ()=>{ dragging=false; car.classList.remove('dragging'); });
 
   // Keyboard ← → navigation when the carousel has focus.
   car.addEventListener('keydown', e=>{
@@ -5770,7 +5821,7 @@ function slugify(s){
 
 /* Back/forward browser navigation — keep it in sync with the SPA state
    instead of leaving the user on a stale view. */
-window.addEventListener('popstate', (e)=>{
+__nctAddELidx('popstate', (e)=>{
   const state = e.state;
   if(state && state.nctView === 'read' && state.id != null){
     openPost(state.id, '_popstate');
@@ -6381,8 +6432,8 @@ function onScrollProgress(){
     }
   }
 }
-window.addEventListener('scroll', onScrollProgress, { passive:true });
-window.addEventListener('resize', onScrollProgress);
+__nctAddELidx('scroll', onScrollProgress, { passive:true });
+__nctAddELidx('resize', onScrollProgress);
 
 /* ══════════════════════════════════════
    PARAGRAPH / IMAGE FADE-IN ON SCROLL
@@ -6444,7 +6495,7 @@ function wireParallaxHero(){
     if(rect.bottom < 0) return;
     img.style.transform = `translateY(${(window.scrollY*0.25).toFixed(1)}px)`;
   };
-  window.addEventListener('scroll', onScroll, { passive:true });
+  __nctAddELidx('scroll', onScroll, { passive:true });
 }
 
 /* ══════════════════════════════════════
@@ -6640,8 +6691,8 @@ const InkFlow = (() => {
     ctx = canvas.getContext('2d');
     blobs = makeBlobs();
     resize();
-    window.addEventListener('resize', ()=>{ resize(); }, { passive:true });
-    window.addEventListener('scroll', onScroll, { passive:true });
+    __nctAddELidx('resize', ()=>{ resize(); }, { passive:true });
+    __nctAddELidx('scroll', onScroll, { passive:true });
 
     document.addEventListener('visibilitychange', ()=>{
       if(document.hidden) stop();
@@ -7021,7 +7072,7 @@ function wireHomeGallery(){
     _noctResume();
   });
 
-  window.addEventListener('resize', ()=> _noctMeasure());
+  __nctAddELidx('resize', ()=> _noctMeasure());
   if(!_noctGallery.raf) _noctGallery.raf = requestAnimationFrame(_noctTick);
 }
 
@@ -7086,6 +7137,7 @@ renderHomeGrid = function(){
   // Blobs), the same for every device from then on. Nothing secret
   // ever lives in page source or localStorage.
   initSession();   // restore curUser from sessionStorage
+  restoreRememberedSession(); // Remember Me cookie restore (no-op if signed in)
   initDBLocal();   // render instantly from localStorage — no network wait
 
   // e.g. a shared /post/123-my-title link — show the article first, not the home grid.

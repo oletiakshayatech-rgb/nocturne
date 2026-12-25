@@ -1,0 +1,36 @@
+name: CI — tests, secret scan, dependency audit
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # Secret scan: fails if anything that looks like a credential
+      # (long token literals) appears in tracked source.
+      - name: Secret scan
+        run: |
+          if git grep -nIE '(ADMIN_KEY|NETLIFY_BLOBS_TOKEN|NCT_SITE_ID)[[:space:]]*[:=][[:space:]]*["'\''][A-Za-z0-9_\-]{16,}["'\'']' -- '*.js' '*.html' '*.toml' '*.json'; then
+            echo "::error::Possible hardcoded secret found (env-var names must never carry real values in source)"
+            exit 1
+          fi
+          echo "secret scan clean"
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Unit/handler tests
+        run: |
+          node notes-tests/test-notes.mjs
+          node notes-tests/test-study.mjs
+          node notes-tests/test-canvas.mjs
+          node notes-tests/test-canvas-access.mjs
+          node notes-tests/test-sessions.mjs

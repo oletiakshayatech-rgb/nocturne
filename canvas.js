@@ -5,6 +5,7 @@
    background, zoom. Autosave debounced, rev-checked (409-safe),
    local recovery copy kept so a failed save never loses work here.
    ══════════════════════════════════════════════════════════════ */
+var __nctAddELcanvas = (typeof window.addEventListener==="function" ? window.addEventListener.bind(window) : function(t,f,o){ return EventTarget.prototype.addEventListener.call(window,t,f,o); });
 var ICV = {
   cases: [], current: null,          // current case record (with .canvas)
   view: {x:0, y:0, k:1},              // pan + zoom
@@ -588,7 +589,7 @@ function icvWireStage(){
     if(d.moved || d.kind==='resize' || d.kind==='rotate') icvMarkDirty();
   }
   stage.addEventListener('mouseup', endDrag);
-  window.addEventListener('mouseup', function(){ if(ICV.drag) endDrag(); });
+  __nctAddELcanvas('mouseup', function(){ if(ICV.drag) endDrag(); });
 
   stage.addEventListener('dblclick', function(e){
     var objEl = e.target.closest('.icv-obj');
@@ -614,7 +615,7 @@ function icvWireStage(){
       }
     }
   });
-  window.addEventListener('paste', function(e){
+  __nctAddELcanvas('paste', function(e){
     if(!ICV.current) return;
     var files = e.clipboardData && e.clipboardData.files;
     if(!files || !files.length) return;
@@ -1105,7 +1106,7 @@ async function icvSave(flush){
     }
   }
 }
-window.addEventListener('beforeunload', function(){
+__nctAddELcanvas('beforeunload', function(){
   if(!ICV.current || !ICV.dirty) return;
   try{ localStorage.setItem('nct_canvas_'+ICV.current.id, JSON.stringify({canvas:icvCanvas(), title:ICV.current.title, at:Date.now()})); }catch(e){}
 });
@@ -1231,7 +1232,7 @@ async function icvArticleFromResearch(){
 }
 
 /* ── Keyboard: select / pan / delete / copy-paste / undo ── */
-window.addEventListener('keydown', function(e){
+__nctAddELcanvas('keydown', function(e){
   if(!ICV.current) return;
   var modalOpen = (document.getElementById('icvModalBg')||{}).style && document.getElementById('icvModalBg').style.display==='flex';
   var inField = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'') || (document.activeElement||{}).isContentEditable;

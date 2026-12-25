@@ -1,4 +1,5 @@
 /* ═══ THE LITERARY STUDY client. Admin-token only; server enforces (study.js + notes.js). ═══ */
+var __nctAddELstudy = (typeof window.addEventListener==="function" ? window.addEventListener.bind(window) : function(t,f,o){ return EventTarget.prototype.addEventListener.call(window,t,f,o); });
 var STUDY_ENDPOINT='/.netlify/functions/study';
 var NOTES_ENDPOINT2='/ /.netlify/functions/notes'.replace(' ','');
 var studyCache={}; // collection -> records
@@ -33,7 +34,7 @@ function renderStudyNav(){
 }
 
 async function studyApi(body){
-  var r=await fetch(STUDY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)});
+  var r=await fetch(STUDY_ENDPOINT,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(body)});
   var d={}; try{d=await r.json();}catch(e){}
   if(r.status===409){ var err=new Error('conflict'); err.conflict=d; throw err; }
   if(!r.ok) throw new Error(d.error||('Study request failed ('+r.status+')'));
@@ -41,7 +42,7 @@ async function studyApi(body){
 }
 async function studyList(col){
   if(studyCache[col]) return studyCache[col];
-  var r=await fetch(STUDY_ENDPOINT+'?collection='+col,{headers:{...authHeaders()}});
+  var r=await fetch(STUDY_ENDPOINT+'?collection='+col,{credentials:'include',headers:{...authHeaders()}});
   if(!r.ok) throw new Error('Study module unavailable ('+r.status+')');
   var d=await r.json(); studyCache[col]=d.records||[]; return studyCache[col];
 }
@@ -92,7 +93,7 @@ async function renderOverview(host){
    '<div id="ovWidgets">'+emptyState('Gathering your Study…')+'</div>';
   try{
     var [tasks,ideas,projects,journal]=await Promise.all([studyList('tasks').catch(()=>[]),studyList('ideas').catch(()=>[]),studyList('projects').catch(()=>[]),studyList('journal').catch(()=>[])]);
-    var notes=[]; try{ var nr=await fetch(NOTES_ENDPOINT2,{headers:{...authHeaders()}}); if(nr.ok) notes=(await nr.json()).notes||[]; }catch(e){}
+    var notes=[]; try{ var nr=await fetch(NOTES_ENDPOINT2,{credentials:'include',headers:{...authHeaders()}}); if(nr.ok) notes=(await nr.json()).notes||[]; }catch(e){}
     var today=new Date().toISOString().slice(0,10);
     var dueToday=tasks.filter(function(t){return !t.done&&t.due===today;});
     var upcoming=tasks.filter(function(t){return !t.done&&t.due&&t.due>today;}).sort(function(a,b){return String(a.due).localeCompare(String(b.due));}).slice(0,5);
@@ -449,7 +450,7 @@ async function clDelete(id){ if(!confirm('Delete this changelog entry?')) return
 /* ---------- Backup Centre ---------- */
 async function renderBackup(host){
   host.innerHTML=studyHead('Backup Centre','Exports are application snapshots of your Study collections — not a full infrastructure backup. Restore never overwrites production data from here.')+'<div id="bkWrap">'+emptyState('Checking backup history…')+'</div>';
-  var hist=[]; try{ var r=await fetch(STUDY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({op:'backupHistory'})}); if(r.ok) hist=(await r.json()).records||[]; }catch(e){}
+  var hist=[]; try{ var r=await fetch(STUDY_ENDPOINT,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({op:'backupHistory'})}); if(r.ok) hist=(await r.json()).records||[]; }catch(e){}
   host.querySelector('#bkWrap').innerHTML='<div class="study-bar"><button class="btn btn-primary btn-sm" onclick="bkExport()">Create verified export</button><span class="muted">Admin-only · recorded in audit log (content never logged)</span></div>'+
    '<div id="bkList">'+(hist.length? hist.slice().reverse().map(function(h){ return '<div class="study-card"><div class="study-card-title">Export · '+studyEsc(h.at)+'</div><div class="muted">checksum '+(h.meta?studyEsc(h.meta.checksum||''):'')+' · '+((h.meta&&h.meta.sizeBytes)||0)+' bytes · status: recorded export (download at creation time)</div></div>'; }).join('') : emptyState('No backups recorded yet. Create your first verified export.'))+'</div>'+
    '<p class="muted">Truthful limits: Netlify Blobs does not provide “backup” buttons we can claim here. For full infrastructure backups, schedule exports to private storage you control — this panel records each export so you can verify what exists, not pretend automation does.</p>';
@@ -457,7 +458,7 @@ async function renderBackup(host){
 async function bkExport(){
   if(!confirm('Create a full Study export? It will download as JSON on this device.')) return;
   try{
-    var r=await fetch(STUDY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({op:'export'})});
+    var r=await fetch(STUDY_ENDPOINT,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({op:'export'})});
     if(!r.ok) throw new Error('Export failed ('+r.status+')');
     var d=await r.json(); var ex=d.export;
     var blob=new Blob([JSON.stringify(ex,null,2)],{type:'application/json'});
@@ -512,7 +513,7 @@ async function saveQuickCapture(){
   var st=document.getElementById('qcStatus'); st.textContent='Saving…';
   try{
     if(def.col==='notes'){
-      var r=await fetch(NOTES_ENDPOINT2,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({action:'create',title:title,body:body,folder:'Uncategorized',tags:[]})});
+      var r=await fetch(NOTES_ENDPOINT2,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({action:'create',title:title,body:body,folder:'Uncategorized',tags:[]})});
       if(!r.ok) throw new Error('Could not save note ('+r.status+')');
     } else {
       if(def.col==='ideas') payload.stage='Captured';
@@ -540,12 +541,12 @@ async function runStudySearch(){
     var lists=await Promise.all(cols.map(function(c){ return studyList(c).catch(function(){return [];}); }));
     cols.forEach(function(c,i){ lists[i].forEach(function(r){ var hay=((r.title||'')+' '+studyPlain(r.body||'')+' '+(r.description||'')+' '+(r.participants||'')).toLowerCase(); if(hay.includes(q)) hits.push({mod:c==='calendar'?'pipeline':c, title:r.title||'(untitled)'}); }); });
   }catch(e){}
-  try{ var nr=await fetch(NOTES_ENDPOINT2,{headers:{...authHeaders()}}); if(nr.ok){ var nd=await nr.json(); (nd.notes||[]).forEach(function(n){ if(((n.title||'')+' '+studyPlain(n.body||'')).toLowerCase().includes(q)) hits.push({mod:'notes',title:n.title||'Untitled'}); }); } }catch(e){}
+  try{ var nr=await fetch(NOTES_ENDPOINT2,{credentials:'include',headers:{...authHeaders()}}); if(nr.ok){ var nd=await nr.json(); (nd.notes||[]).forEach(function(n){ if(((n.title||'')+' '+studyPlain(n.body||'')).toLowerCase().includes(q)) hits.push({mod:'notes',title:n.title||'Untitled'}); }); } }catch(e){}
   host.innerHTML=hits.length? hits.slice(0,30).map(function(h){ return '<div class="study-row" onclick="closeStudySearch();openStudyModule(\''+h.mod+'\')"><span>'+studyEsc(h.title)+'</span><span class="pn-tagchip">'+studyEsc(h.mod)+'</span></div>'; }).join('') : '<p class="muted">Nothing in your Study matches “'+studyEsc(q)+'”.</p>';
 }
 
 /* keyboard: Ctrl/Cmd+K search, Ctrl+. quick capture — ignored while typing in fields for capture */
-window.addEventListener('keydown',function(e){
+__nctAddELstudy('keydown',function(e){
   var inField=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||document.activeElement?.isContentEditable;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); if(document.getElementById('studyShell')) openStudySearch(); }
   if((e.ctrlKey||e.metaKey)&&e.key==='.'){ if(inField) return; e.preventDefault(); if(document.getElementById('studyShell')) openQuickCapture(); }

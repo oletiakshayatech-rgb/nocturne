@@ -15,6 +15,7 @@ var KEEP_TAGS = {
   strong:1,b:1,em:1,i:1,u:1,s:1,strike:1,del:1,sub:1,sup:1,a:1,span:1,br:1,hr:1,
   figure:1,figcaption:1,img:1,table:1,thead:1,tbody:1,tfoot:1,tr:1,th:1,td:1,mark:1
 };
+var __nctADDed = (function(){var __w=document.defaultView||window; if(typeof __w.addEventListener==="function") return __w.addEventListener.bind(__w); if(typeof window.addEventListener==="function") return window.addEventListener.bind(window); return function(t,f,o){ return EventTarget.prototype.addEventListener.call(__w,t,f,o); };})();
 var DROP_TAGS = {
   script:1,style:1,meta:1,link:1,title:1,head:1,iframe:1,object:1,embed:1,
   form:1,input:1,button:1,svg:1,math:1,video:1,audio:1,source:1,base:1,noscript:1,template:1
@@ -286,7 +287,7 @@ function insertImageFileAtCursor(file){
   reader.readAsDataURL(file);
 }
 
-window.addEventListener('DOMContentLoaded', function(){
+__nctADDed('DOMContentLoaded', function(){
   var body = document.getElementById('edBody');
   if(!body) return;
 

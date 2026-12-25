@@ -3,12 +3,22 @@
 :root{--cbt-gold:#c9a87c;--cbt-gold-hi:#ecd9b0;--cbt-gold-lo:#8a6f47;--cbt-ease:cubic-bezier(.22,1,.36,1);--cbt-dur:.55s}
 html{scroll-behavior:smooth}
 ::selection{background:rgba(201,168,124,.35);color:#fff8ec}
-/* — 09 Page beam — */
-#cbtBeam{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;transition:opacity .28s ease;background:radial-gradient(ellipse 60% 100% at 50% 50%,rgba(201,168,124,.10),transparent 70%)}
-#cbtBeam.on{opacity:1}
-#cbtBeam .cbt-beam-core{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,var(--cbt-gold-hi) 35%,var(--cbt-gold) 60%,transparent);box-shadow:0 0 24px 4px rgba(201,168,124,.55),0 0 80px 12px rgba(201,168,124,.18);opacity:0}
-#cbtBeam.sweep .cbt-beam-core{animation:cbtBeamSweep .85s var(--cbt-ease) forwards}
-@keyframes cbtBeamSweep{0%{opacity:0;transform:translateX(-50%) scaleY(.2)}30%{opacity:1}100%{opacity:0;transform:translateX(-50%) scaleY(1)}}
+/* — 09 Light Drift page transition (replaces the old beam sweep) —
+   One soft warm glow drifts behind the content on navigation: a single
+   transform/opacity animation, compositor-only, no layout, no shadow,
+   no blur. It never sits above content and never blocks input. */
+.light-drift{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.light-drift-glow{position:absolute;top:50%;left:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle at 50% 50%,rgba(255,230,180,.16) 0%,rgba(236,217,176,.10) 35%,rgba(201,168,124,.05) 60%,transparent 72%)}
+.light-drift-soft{position:absolute;inset:18%;border-radius:50%;opacity:.55;
+  background:radial-gradient(circle at 50% 50%,rgba(255,244,214,.20) 0%,transparent 65%)}
+.light-drift.on .light-drift-glow{animation:lightDrift 420ms ease-in-out both}
+.light-drift.strong .light-drift-glow{background:radial-gradient(circle at 50% 50%,rgba(255,230,180,.24) 0%,rgba(236,217,176,.15) 35%,rgba(201,168,124,.07) 60%,transparent 72%)}
+.light-drift.quiet .light-drift-glow{background:radial-gradient(circle at 50% 50%,rgba(255,230,180,.10) 0%,rgba(236,217,176,.06) 40%,transparent 70%)}
+@keyframes lightDrift{0%{opacity:0;transform:translate3d(-16vmin,-3vmin,0) scale(1)}45%{opacity:1}100%{opacity:0;transform:translate3d(16vmin,2vmin,0) scale(1.06)}}
+@media(max-width:768px){.light-drift-glow{width:85vmin;height:85vmin;margin:-42.5vmin 0 0 -42.5vmin}}
+@media(prefers-reduced-motion:reduce){.light-drift{display:none!important}}
+@media(max-width:480px){.light-drift-glow{width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin}}
 /* — 02 Golden buttons — */
 .btn-primary,.nav-pill-solid{position:relative;overflow:hidden;background:linear-gradient(120deg,#b08c5a,#c9a87c 45%,#dbbf95);border:1px solid rgba(236,217,176,.5);box-shadow:inset 0 1px 0 rgba(255,244,214,.5),0 2px 14px rgba(0,0,0,.45);transition:transform .35s var(--cbt-ease),box-shadow .35s ease,border-color .35s ease,filter .35s ease}
 .btn-primary:hover,.nav-pill-solid:hover{transform:translateY(-2px);border-color:var(--cbt-gold-hi);box-shadow:inset 0 1px 0 rgba(255,244,214,.7),0 8px 28px rgba(201,168,124,.28),0 4px 14px rgba(0,0,0,.5);filter:brightness(1.07)}
@@ -95,8 +105,8 @@ img.cbt-reveal.cbt-in{clip-path:inset(0 0 0 0);filter:brightness(1) saturate(1)}
 #doorOverlay .door-ring{width:120px;height:170px;border:1px solid rgba(236,217,176,.85);border-radius:60px 60px 8px 8px;box-shadow:0 0 40px rgba(201,168,124,.5),inset 0 0 30px rgba(201,168,124,.25);background:linear-gradient(180deg,rgba(236,217,176,.28),rgba(201,168,124,.05));animation:cbtDoorOpen 1.4s var(--cbt-ease) both;transform-origin:left center}
 @keyframes cbtDoorOpen{from{transform:perspective(700px) rotateY(72deg);opacity:.2}to{transform:perspective(700px) rotateY(0);opacity:1}}
 #doorOverlay .door-word{font-family:Georgia,serif;font-size:clamp(1.3rem,3vw,2rem);letter-spacing:.14em;color:var(--cbt-gold-hi);animation:cbtFadeUp .8s ease both}
-/* smooth page fade (works with existing .page-visible) */
-.page{transition:opacity .45s ease,transform .45s var(--cbt-ease)}
+/* Light Drift page settle (works with existing .page-visible): opacity only */
+.page{transition:opacity .38s ease}
 @media(max-width:768px){
   .cbt-dust{display:none!important}
   .btn-primary:hover,.btn-ghost:hover,.post-card:hover{transform:none}

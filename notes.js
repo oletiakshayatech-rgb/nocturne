@@ -3,6 +3,7 @@
    Autosave: server save via revision-checked `update`; unsaved text is
    ALSO kept in localStorage per note id, so a refresh/network drop
    restores the draft instead of losing it. ═══ */
+var __nctAddELnotes = (typeof window.addEventListener==="function" ? window.addEventListener.bind(window) : function(t,f,o){ return EventTarget.prototype.addEventListener.call(window,t,f,o); });
 var NOTES_ENDPOINT = '/.netlify/functions/notes'; // private: admin token required, server-enforced
 var pnNotes = [], pnFolders = [], pnCurrent = null, pnFilter = 'all', pnFolderFilter = null, pnTagFilter = null, pnTimer = null, pnSaving = false;
 
@@ -11,7 +12,7 @@ function pnPlain(html){ var d=document.createElement('div'); d.innerHTML=html||'
 function pnDraftKey(id){ return 'nct_note_draft_' + id; }
 
 async function pnApi(action, body){
-  var r = await fetch(NOTES_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json', ...authHeaders()}, body: JSON.stringify(Object.assign({action:action}, body||{})) });
+  var r = await fetch(NOTES_ENDPOINT, { method:'POST', credentials:'include', headers:{'Content-Type':'application/json', ...authHeaders()}, body: JSON.stringify(Object.assign({action:action}, body||{})) });
   var d = {}; try{ d = await r.json(); }catch(e){}
   if(r.status===409){ var err=new Error('conflict'); err.conflict=d; throw err; }
   if(!r.ok) throw new Error(d.error || ('Notes request failed ('+r.status+')'));
@@ -21,7 +22,7 @@ async function pnApi(action, body){
 async function pnLoad(){
   if(!curUser || curUser.role!=='admin'){ toast('Personal Notes are admin-only'); return; }
   try{
-    var r = await fetch(NOTES_ENDPOINT, { headers:{ ...authHeaders() } });
+    var r = await fetch(NOTES_ENDPOINT, { credentials:'include', headers:{ ...authHeaders() } });
     if(!r.ok) throw new Error('Notes are unavailable ('+r.status+')');
     var d = await r.json();
     pnNotes = d.notes||[]; pnFolders = d.folders||[];
@@ -215,7 +216,7 @@ function pnCmd(cmd){
   pnDirty();
 }
 /* keyboard shortcuts (native contenteditable already handles Ctrl+B/I/U/Z/Y; ensure autosave) */
-window.addEventListener('keydown', function(e){
+__nctAddELnotes('keydown', function(e){
   if(!document.getElementById('pnBody')?.contains(document.activeElement)) return;
   if((e.ctrlKey||e.metaKey) && ['b','i','u','z','y'].includes(e.key.toLowerCase())) setTimeout(pnDirty, 30);
 });

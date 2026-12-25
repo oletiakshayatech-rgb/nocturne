@@ -18,3 +18,32 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Never serve repo artifacts (update ZIPs, test suites, notes) as site
+# files — `publish = "."` would otherwise expose them at the site root.
+[[redirects]]
+  from = "/*.zip"
+  to = "/index.html"
+  status = 404
+[[redirects]]
+  from = "/notes-tests/*"
+  to = "/index.html"
+  status = 404
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/index.html"
+  status = 404
+
+# Security headers. CSP starts in REPORT-ONLY mode because the app uses
+# inline scripts/styles; review violations in the browser console /
+# Netlify analytics, then promote to enforcing by renaming the header
+# to `Content-Security-Policy` once clean.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"

@@ -2,6 +2,7 @@
    loadPosts, esc, postTs, openPost, goPage, _readingFrom, toast. ═══ */
 (function(){
 "use strict";
+var __nctAddELcine = (typeof window.addEventListener==="function" ? window.addEventListener.bind(window) : function(t,f,o){ return EventTarget.prototype.addEventListener.call(window,t,f,o); });
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var GOLD = "#c9a87c";
 
@@ -148,7 +149,7 @@ function cbtThreadProgress(host){
     nodes.forEach(function(n){ var r=n.getBoundingClientRect(); n.classList.toggle("lit", r.top < innerHeight*0.72); });
   }
   upd();
-  window.addEventListener("scroll",upd,{passive:true});
+  __nctAddELcine("scroll",upd,{passive:true});
   setTimeout(function(){window.removeEventListener("scroll",upd);},6000);
 }
 
@@ -166,26 +167,55 @@ function cbtSearchSync(){
   sync();
 }
 
-/* ---------- 09 page beam (wraps goPage) ---------- */
-function cbtBeam(){
-  var beam=document.getElementById("cbtBeam"); if(!beam||reduced||typeof goPage!=="function") return Promise.resolve();
-  return new Promise(function(res){
-    beam.classList.add("on","sweep");
-    setTimeout(function(){ beam.classList.remove("on","sweep"); res(); }, 420);
-  });
+/* ---------- 09 Light Drift (wraps goPage, never delays it) ----------
+   Fire-and-forget: navigation happens first/immediately; a soft warm
+   glow drifts behind the content for ~420ms. A monotonic token makes
+   rapid clicks safe — only the latest trigger's cleanup runs, and
+   animationend cleans up per-trigger with a timer fallback. */
+var _ldToken = 0;
+function cbtDrift(strength){
+  if(reduced) return;
+  var beam=document.getElementById("cbtBeam"); if(!beam) return;
+  var glow=beam.querySelector(".light-drift-glow"); if(!glow) return;
+  var token=++_ldToken;
+  beam.classList.remove("on","strong","quiet");
+  /* reflow-free restart: dropping the class restarts the animation on re-add */
+  void glow.offsetWidth;
+  if(strength) beam.classList.add(strength);
+  beam.classList.add("on");
+  var done=false;
+  var finish=function(){
+    if(done || token!==_ldToken) return;
+    done=true;
+    glow.removeEventListener("animationend", onEnd);
+    beam.classList.remove("on","strong","quiet");
+  };
+  var onEnd=function(){ finish(); };
+  glow.addEventListener("animationend", onEnd);
+  setTimeout(finish, 520); /* fallback if animationend is missed */
+  beam._ldFinish=finish;
 }
+function cbtBeam(){ return cbtDrift(null); }
 /* goPage is a top-level function declaration -> window.goPage; keep reference to original */
 var _origGoPage = window.goPage;
 if(typeof _origGoPage==="function" && !_origGoPage.__cbtWrapped){
   var wrapped=function(id){
     var cur=document.querySelector(".page.active");
     var next=document.getElementById("page-"+id);
-    if(!cur||!next||cur===next||reduced){ return _origGoPage.apply(this,arguments); }
-    /* let the existing cross-fade run, but fire the beam over the swap (320ms) */
-    var beam=document.getElementById("cbtBeam");
-    if(beam) beam.classList.add("on","sweep");
-    var r=_origGoPage.apply(this,arguments);
-    setTimeout(function(){ if(beam) beam.classList.remove("on","sweep"); cbtAfterNav(); }, 480);
+    var r=_origGoPage.apply(this,arguments); /* navigate first — never wait for the effect */
+    try{
+      var dest=id;
+      var inAdmin=!!(next && (next.id==="page-admin" || next.querySelector("#studyShell,#canvasLib,#icvRoot,.icv-")));
+      var inCanvas=!!(next && next.querySelector("#icvRoot,.icv-"));
+      var inAuth=!!(next && next.querySelector("#authModal,.auth-"));
+      if(cur && next && cur!==next && !reduced && !inAdmin && !inCanvas){
+        if(dest==="home") cbtDrift("quiet");
+        else if(dest==="read") cbtDrift("strong");
+        else if(inAuth) { /* login/register: no drift */ }
+        else cbtDrift(null);
+      }
+    }catch(e){ /* the drift must never break navigation */ }
+    setTimeout(function(){ cbtRefresh(document); },60);
     return r;
   };
   wrapped.__cbtWrapped=true; window.goPage=wrapped;
@@ -234,7 +264,7 @@ function cbtInit(){
   /* gentle hero parallax on the background glow (rAF-throttled, transform only) */
   if(!reduced){
     var ticking=false;
-    addEventListener("scroll",function(){
+    __nctAddELcine("scroll",function(){
       if(ticking) return; ticking=true;
       requestAnimationFrame(function(){
         ticking=false;
