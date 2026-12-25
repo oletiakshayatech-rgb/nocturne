@@ -154,3 +154,35 @@ body.wa-active #page-blog{padding:0!important;margin:0!important;max-width:none!
 @media(max-width:1120px){#page-admin .study-shell{grid-template-columns:205px minmax(0,1fr);gap:15px}#page-admin .atelier-layout{grid-template-columns:minmax(0,1fr) 230px}}
 @media(max-width:900px){#page-admin{padding:88px 16px 35px}#page-admin .study-shell{grid-template-columns:1fr}#page-admin .study-side{position:static;max-height:none}#page-admin .atelier-layout{grid-template-columns:minmax(0,1fr)}#page-admin .atelier-rail-notes{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#page-admin .atelier-rail-notes>*{margin:0}#page-admin .atelier-rail-notes .atelier-ai{grid-column:1/-1}}
 @media(max-width:560px){#page-admin .atelier-rail-notes{grid-template-columns:1fr}#page-admin .atelier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#page-admin .adm-header{align-items:flex-start}}
+
+
+/* Always-visible administrator desk cards inside the left sidebar */
+#page-admin .study-side-desk{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:13px 0 15px}
+#page-admin .study-side-loading{padding:12px 8px;color:#9d896f;font:11px/1.6 Georgia,serif}
+#page-admin .study-side-sticky{position:relative;background:#d8c18f;color:#2c2015;border:1px solid #ead8ae;padding:13px 12px 11px;box-shadow:3px 5px 0 rgba(0,0,0,.25);transform:rotate(.25deg)}
+#page-admin .study-side-sticky:before{content:"";position:absolute;top:-7px;left:calc(50% - 22px);width:44px;height:13px;background:#a98759;opacity:.78;transform:rotate(-3deg)}
+#page-admin .study-side-memo{background:#211a16;border:1px solid #74583d;padding:13px 12px 11px;box-shadow:0 7px 18px #0004}
+#page-admin .study-side-note-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font:8px/1.4 Arial,sans-serif;letter-spacing:.17em;color:#765632;text-transform:uppercase}
+#page-admin .study-side-note-head b{font:16px Georgia;color:#8b6338}
+#page-admin .study-side-memo .study-side-note-head{color:#c3a16c}
+#page-admin .study-side-memo .study-side-note-head b{color:#c9a36b}
+#page-admin .study-side-sticky h3,#page-admin .study-side-memo h3{font:italic 18px/1.2 Georgia,serif;margin:8px 0 10px;color:#39281b}
+#page-admin .study-side-memo h3{font-size:17px;color:#ead8bd}
+#page-admin .study-side-task-list{display:grid;gap:7px}
+#page-admin .study-side-task{display:flex;align-items:flex-start;gap:7px;padding-top:7px;border-top:1px dashed rgba(75,49,25,.28);font:11px/1.35 Georgia,serif;color:#3b2a1c;cursor:pointer}
+#page-admin .study-side-task input{accent-color:#76502d;margin:2px 0 0;flex:0 0 auto}
+#page-admin .study-side-task span{min-width:0;overflow-wrap:anywhere}
+#page-admin .study-side-task b{display:block;font-weight:400}
+#page-admin .study-side-task small{display:block;margin-top:3px;color:#765b3c;font:8px Arial,sans-serif;letter-spacing:.04em}
+#page-admin .study-side-quiet{margin:0;color:#715a3e;font:11px/1.6 Georgia,serif;overflow-wrap:anywhere}
+#page-admin .study-side-memo .study-side-quiet{color:#c5b399}
+#page-admin .study-side-memo-text{color:#d1bea2;font:11px/1.65 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+#page-admin .study-side-memo-meta{margin-top:9px;padding-top:8px;border-top:1px solid #49382c;color:#aa8e69;font:8px Arial,sans-serif;letter-spacing:.13em}
+#page-admin .study-side-link{display:block;width:100%;text-align:left;margin-top:10px;padding:9px 0 0;border:0;border-top:1px solid rgba(75,49,25,.25);background:none;color:#694a2c;font:9px Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+#page-admin .study-side-memo .study-side-link{border-color:#49382c;color:#c7a16c}
+#page-admin .study-side-link:hover{text-decoration:underline}
+#page-admin .study-shell.collapsed .study-side-desk{display:none}
+#page-admin .atelier-layout{grid-template-columns:minmax(0,1fr)}
+#page-admin .atelier-rail-notes{display:none!important}
+@media(max-width:900px){#page-admin .study-side-desk{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:560px){#page-admin .study-side-desk{grid-template-columns:1fr}}
