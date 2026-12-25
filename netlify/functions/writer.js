@@ -79,6 +79,15 @@ exports.handler=async e=>{
    d.status='Submitted';d.submittedAt=new Date().toISOString();d.history=safeArray(d.history);d.history.push({status:'Submitted',at:d.submittedAt,by:u.sub});db.writerDrafts=all;
    const n=keyed(db,'writerNotifications');n[u.sub]=safeArray(n[u.sub]);n[u.sub].unshift({id:'wn_'+Date.now(),type:'submission',title:'Story submitted',message:'“'+d.title+'” was sent to the editorial team.',createdAt:d.submittedAt,read:false});await writeDb(store,db);return out(200,{draft:d});
   }
+  if(action==='story-action'){
+   const d=mine.find(x=>x.id===b.id);if(!d)return out(404,{error:'Story not found'});
+   if(b.operation==='duplicate'){const copy={...d,id:'wd_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),title:'Copy of '+d.title,status:'Draft',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),submittedAt:null,reviewedAt:null,publishedPostId:null,history:[]};all.push(copy);db.writerDrafts=all;await writeDb(store,db);return out(200,{draft:copy});}
+   if(b.operation==='archive'){if(['Submitted','Under Review'].includes(d.status))return out(409,{error:'A story under review cannot be archived.'});d.status='Archived';d.updatedAt=new Date().toISOString();}
+   else if(b.operation==='restore'){if(d.status!=='Archived')return out(409,{error:'This story is not archived.'});d.status='Draft';d.updatedAt=new Date().toISOString();}
+   else if(b.operation==='delete'){if(!['Draft','Archived'].includes(d.status))return out(409,{error:'Only drafts or archived stories can be permanently deleted.'});db.writerDrafts=all.filter(x=>x.id!==b.id||x.owner!==u.sub);}
+   else return out(400,{error:'Unknown story action'});
+   db.writerDrafts=all;await writeDb(store,db);return out(200,{ok:true,draft:d});
+  }
   if(action==='delete'){
    const d=mine.find(x=>x.id===b.id);if(!d)return out(404,{error:'Draft not found'});if(d.status!=='Draft')return out(409,{error:'Only drafts can be deleted.'});db.writerDrafts=all.filter(x=>x.id!==b.id||x.owner!==u.sub);await writeDb(store,db);return out(200,{ok:true});
   }
