@@ -3766,7 +3766,7 @@ function updateNav() {
   document.getElementById('nl-user').style.display   = guest ? 'none' : '';
   document.getElementById('nl-write').style.display  = canWrite ? '' : 'none';
   document.getElementById('nl-admin').style.display  = admin ? '' : 'none';
-  const writerLink=document.getElementById('nl-writer'); if(writerLink) writerLink.style.display=canWrite?'':'none';
+  const writerLink=document.getElementById('nl-writer'); if(writerLink) writerLink.style.display='none';
   document.getElementById('writeBtnPage').style.display  = canWrite ? '' : 'none';
 
   // Show "Apply to write" note for guests and non-approved users
@@ -4212,6 +4212,7 @@ function goPage(id) {
 
     if (id === 'home')  renderHomeGrid();
     if (id === 'admin') { renderAdminDashboard(); if(typeof openStudyModule==='function' && document.getElementById('studyShell')) openStudyModule('overview'); }
+    if (id === 'writer' && window.NocturneWriter) window.NocturneWriter.init();
     if (id === 'writer' && window.NocturneWriter) NocturneWriter.init();
     if (id !== 'read') {
       document.getElementById('readBackBtn').style.display = 'none';
@@ -4237,7 +4238,7 @@ function toggleMenu(){ document.getElementById('navLinks').classList.toggle('ope
 function closeMenu() { document.getElementById('navLinks').classList.remove('open'); }
 function handleWrite() {
   const canWrite = curUser && (curUser.role==='admin'||curUser.role==='approved');
-  if (canWrite) { goPage('blog'); openEditor(); }
+  if (canWrite) { goPage('writer'); }
   else if (curUser?.role==='pending') { toast('Your account is awaiting admin approval.'); }
   else { openAuth('login'); }
 }
