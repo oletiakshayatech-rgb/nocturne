@@ -81,19 +81,23 @@ async function readDb(store) {
   }
 
   return {
+    ...parsed, // Preserve feature collections (writer drafts, media, profiles, preferences, notifications) across every DB write.
     posts: Array.isArray(parsed.posts) ? parsed.posts : [],
     eng: parsed.eng && typeof parsed.eng === 'object' && !Array.isArray(parsed.eng) ? parsed.eng : {},
     users: Array.isArray(parsed.users) ? parsed.users : [],
     homepage: normalizeHomepage(parsed.homepage),
+    writerDrafts: Array.isArray(parsed.writerDrafts) ? parsed.writerDrafts : [],
   };
 }
 
 async function writeDb(store, db) {
   const safe = {
+    ...db, // Never discard collections owned by newer features when legacy functions write the shared blob.
     posts: Array.isArray(db.posts) ? db.posts : [],
     eng: db.eng && typeof db.eng === 'object' ? db.eng : {},
     users: Array.isArray(db.users) ? db.users : [],
     homepage: normalizeHomepage(db.homepage),
+    writerDrafts: Array.isArray(db.writerDrafts) ? db.writerDrafts : [],
   };
   await store.set(DB_KEY, JSON.stringify(safe));
   return safe;
