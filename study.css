@@ -186,3 +186,9 @@ body.wa-active #page-blog{padding:0!important;margin:0!important;max-width:none!
 #page-admin .atelier-rail-notes{display:none!important}
 @media(max-width:900px){#page-admin .study-side-desk{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(max-width:560px){#page-admin .study-side-desk{grid-template-columns:1fr}}
+
+/* Keep the admin navigation vertical even when the public header nav uses flex */
+#page-admin .study-side nav.study-nav{display:block!important;width:100%;min-width:0}
+#page-admin .study-side .study-group{display:block;width:100%;margin:.75rem 0}
+#page-admin .study-side .study-nav-item,
+#page-admin .study-side .study-admin-home{display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:flex-start;white-space:normal;text-align:left}
