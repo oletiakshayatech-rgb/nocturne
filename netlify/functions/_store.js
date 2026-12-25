@@ -30,7 +30,7 @@ function getDbStore(event) {
     throw new Error('Netlify Lambda event is required to initialize Blobs');
   }
   connectLambda(event);
-  return getStore({ name: 'nocturne', consistency: 'strong' });
+  return getStore({ name: 'nocturne' });
 }
 
 function normalizeHomepage(hp) {
@@ -64,7 +64,7 @@ function normalizeHomepage(hp) {
 async function readDb(store) {
   let raw;
   try {
-    raw = await store.get(DB_KEY);
+    raw = await store.get(DB_KEY, { consistency: 'eventual' });
   } catch (e) {
     throw new Error('Failed to read database: ' + e.message);
   }
