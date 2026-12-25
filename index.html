@@ -2646,7 +2646,7 @@ mark.search-hit{ background:rgba(201,168,124,.35); color:var(--ah); padding:0 2p
 
   <!-- WRITING ATELIER -->
   <div id="editor-wrap" class="writing-atelier">
-    <header class="wa-topbar">
+    <span id="edLabel" hidden>New post</span><header class="wa-topbar">
       <div class="wa-brand"><span class="wa-moon">☾</span><span>NOCTURNE</span><i></i><em>Writing Atelier</em></div>
       <div class="wa-top-actions"><span class="wa-saved" id="saveIndicator">☁ All changes saved</span><button type="button" onclick="previewWriting()">◎ Preview</button><button type="button" onclick="saveDraft()">✎ Save Draft</button><button type="button" class="wa-submit" onclick="publishPost()">➤ Submit for Review</button><button type="button" onclick="cancelEdit()">•••</button></div>
     </header>
@@ -4315,6 +4315,7 @@ function openEditor() {
   const ew = document.getElementById('editor-wrap');
   ew.style.display = 'block';
   ew.classList.add('wa-open');
+  document.body.classList.add('wa-active');
   document.getElementById('waAuthorName').textContent = curUser?.name || curUser?.email || 'Writer';
   document.getElementById('edLabel').textContent = 'New post';
   editingId = null; clearEd();
@@ -4323,6 +4324,7 @@ function openEditor() {
 function cancelEdit() {
   document.getElementById('editor-wrap').style.display='none';
   document.getElementById('editor-wrap').classList.remove('wa-open');
+  document.body.classList.remove('wa-active');
   editingId=null; clearEd();
 }
 function clearEd() {
