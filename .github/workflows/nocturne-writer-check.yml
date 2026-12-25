@@ -1,0 +1,21 @@
+name: Nocturne writer platform checks
+on:
+  push:
+    branches:
+      - feature/nocturne-complete-writer-platform
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check writer client and Netlify functions
+        run: |
+          node --check writer-dashboard.js
+          node --check netlify/functions/writer.js
+          node --check netlify/functions/_store.js
+          node --check netlify/functions/author.js
