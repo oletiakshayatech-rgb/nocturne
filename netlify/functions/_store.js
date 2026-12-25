@@ -85,6 +85,7 @@ async function readDb(store) {
     eng: parsed.eng && typeof parsed.eng === 'object' && !Array.isArray(parsed.eng) ? parsed.eng : {},
     users: Array.isArray(parsed.users) ? parsed.users : [],
     homepage: normalizeHomepage(parsed.homepage),
+    writerDrafts: Array.isArray(parsed.writerDrafts) ? parsed.writerDrafts : [],
   };
 }
 
@@ -94,6 +95,7 @@ async function writeDb(store, db) {
     eng: db.eng && typeof db.eng === 'object' ? db.eng : {},
     users: Array.isArray(db.users) ? db.users : [],
     homepage: normalizeHomepage(db.homepage),
+    writerDrafts: Array.isArray(db.writerDrafts) ? db.writerDrafts : [],
   };
   await store.set(DB_KEY, JSON.stringify(safe));
   return safe;
