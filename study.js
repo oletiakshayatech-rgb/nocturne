@@ -6,7 +6,8 @@ var studyCache={}; // collection -> records
 var qcType='idea';
 
 var STUDY_MODULES=[
- {g:'A · The Study', items:[['overview','Overview'],['notes','Personal Notes'],['journal','Daily Journal'],['ideas','Idea Vault'],['tasks','To-Do & Reminders']]},
+ {g:'A · Writing Atelier', items:[['overview','Story Home'],['platform-articles','Manuscripts'],['platform-articles','Drafts'],['projects','Chapters & Projects'],['research','Story Bible'],['moodboards','Characters & Scenes'],['calendar','Timeline'],['canvas','Plot Threads'],['platform-articles','Media Library'],['pipeline','Submissions'],['analytics','Analytics']]},
+ {g:'B · The Study', items:[['notes','Personal Notes'],['journal','Daily Journal'],['ideas','Idea Vault'],['tasks','To-Do & Reminders']]},
  {g:'B · Creative Studio', items:[['calendar','Content Calendar'],['pipeline','Editorial Pipeline'],['moodboards','Moodboards'],['projects','Project Tracker']]},
   {g:'C · The Archive', items:[['research','Research Library'],['canvas','Investigation Canvas'],['meetings','Meeting Notes']]},
  {g:'D · Website Intelligence', items:[['analytics','Website Analytics'],['changelog','Changelog']]},
@@ -80,40 +81,24 @@ function emptyState(msg){ return '<div class="study-empty">✦<br>'+studyEsc(msg
 function toast2(t){ if(window.toast) toast(t); }
 
 async function renderOverview(host){
-  host.innerHTML=studyHead(greeting(),'A quiet place for thoughts, ideas and things worth creating.')+
-   '<div class="qc-actions">'+
-   [['New Note',"openStudyModule('notes');setTimeout(()=>pnQuickCreate&&pnQuickCreate(),80)"],
-    ['New Journal Entry',"openStudyModule('journal')"],
-    ['Capture Idea',"openQuickCapture('idea')"],
-    ['Add Task',"openQuickCapture('task')"],
-    ['Create Project',"openStudyModule('projects')"],
-    ['Add Research',"openQuickCapture('research')"],
-    ['Schedule Content',"openStudyModule('calendar')"],
-    ['Add Meeting Note',"openQuickCapture('meeting')"]].map(function(a){return '<button class="btn btn-ghost btn-sm" onclick="'+a[1]+'">'+a[0]+'</button>';}).join('')+'</div>'+
-   '<div id="ovWidgets">'+emptyState('Gathering your Study…')+'</div>';
-  try{
-    var [tasks,ideas,projects,journal]=await Promise.all([studyList('tasks').catch(()=>[]),studyList('ideas').catch(()=>[]),studyList('projects').catch(()=>[]),studyList('journal').catch(()=>[])]);
-    var notes=[]; try{ var nr=await fetch(NOTES_ENDPOINT2,{credentials:'include',headers:{...authHeaders()}}); if(nr.ok) notes=(await nr.json()).notes||[]; }catch(e){}
-    var today=new Date().toISOString().slice(0,10);
-    var dueToday=tasks.filter(function(t){return !t.done&&t.due===today;});
-    var upcoming=tasks.filter(function(t){return !t.done&&t.due&&t.due>today;}).sort(function(a,b){return String(a.due).localeCompare(String(b.due));}).slice(0,5);
-    var posts=[]; try{ posts=loadPosts(); }catch(e){}
-    var eng={}; try{ eng=(typeof loadEng==='function'?loadEng():{}); }catch(e){ try{ eng=JSON.parse(localStorage.getItem('nct_eng')||'{}'); }catch(_){} }
-    var totalViews=Object.values(eng||{}).reduce(function(s,x){return s+(x.views||0);},0);
-    var totalLikes=Object.values(eng||{}).reduce(function(s,x){return s+(x.likes||0);},0);
-    var users=[]; try{ users=await loadUsersRemote(); }catch(e){}
-    host.querySelector('#ovWidgets').innerHTML='<div class="study-grid">'+
-      widget('Tasks due today', dueToday.length? dueToday.map(rowLinkTask).join('') : '<p class="muted">Nothing due today. A clear desk for a clear mind.</p>', "openStudyModule('tasks')")+
-      widget('Upcoming deadlines', upcoming.length? upcoming.map(rowLinkTask).join('') : '<p class="muted">No upcoming deadlines recorded.</p>', "openStudyModule('tasks')")+
-      widget('Active projects', projects.filter(function(p){return !p.archived&&p.status!=='Completed';}).length? projects.filter(function(p){return !p.archived&&p.status!=='Completed';}).slice(0,4).map(function(p){return '<div class="study-row" onclick="openStudyModule(\'projects\')"><span>'+studyEsc(p.title)+'</span><span class="muted">'+studyEsc(p.status||'')+'</span></div>';}).join('') : '<p class="muted">No active projects yet.</p>', "openStudyModule('projects')")+
-      widget('Recent notes', notes.slice(0,4).map(function(n){return '<div class="study-row" onclick="openStudyModule(\'notes\')"><span>'+studyEsc(n.title||'Untitled')+'</span><span class="muted">'+studyEsc(n.folder||'')+'</span></div>';}).join('')||'<p class="muted">No notes yet.</p>', "openStudyModule('notes')")+
-      widget('Recently captured ideas', ideas.slice(-4).reverse().map(function(i){return '<div class="study-row" onclick="openStudyModule(\'ideas\')"><span>'+studyEsc(i.title)+'</span><span class="muted">'+studyEsc(i.stage||'Captured')+'</span></div>';}).join('')||'<p class="muted">No ideas captured yet.</p>', "openStudyModule('ideas')")+
-      widget('Website at a glance (actual data)', '<div class="stat-line">Published stories <b>'+posts.length+'</b></div><div class="stat-line">Total reads <b>'+totalViews+'</b></div><div class="stat-line">Likes <b>'+totalLikes+'</b></div><div class="stat-line">Registered users <b>'+(users?users.length:'—')+'</b></div>', "openStudyModule('analytics')")+
-      widget('Recent journal', journal.slice(-3).reverse().map(function(j){return '<div class="study-row" onclick="openStudyModule(\'journal\')"><span>'+studyEsc(j.date||'')+'</span></div>';}).join('')||'<p class="muted">No journal entries yet.</p>', "openStudyModule('journal')")+
-      widget('Upcoming publications', '<p class="muted">Calendar items with a planned date appear here once scheduled in Content Calendar.</p>', "openStudyModule('calendar')")+
-    '</div>';
-  }catch(e){ host.querySelector('#ovWidgets').innerHTML=emptyState(e.message); }
+ host.innerHTML='<div class="atelier-welcome"><div><div class="atelier-kicker">NOCTURNE / WRITING ATELIER</div><h2>'+studyEsc(greeting().replace(/, Administrator\./,''))+'.</h2><p>Your stories, worlds and unfinished thoughts — all in one place.</p></div><button class="atelier-primary" onclick="openStudyModule(&quot;platform-articles&quot;)">＋ Open manuscripts</button></div><div class="atelier-shortcuts"><button onclick="openStudyModule(&quot;platform-articles&quot;)">✎ Continue writing</button><button onclick="openStudyModule(&quot;ideas&quot;)">✧ Capture an idea</button><button onclick="openStudyModule(&quot;projects&quot;)">＋ New chapter / project</button><button onclick="openStudyModule(&quot;research&quot;)">⌕ Story research</button></div><div id="ovWidgets" class="atelier-board"><div class="atelier-paper"><div class="atelier-kicker">YOUR WRITING DESK</div><h3>Gathering your manuscripts…</h3></div></div>';
+ try{
+  var [tasks,ideas,projects,journal]=await Promise.all([studyList('tasks').catch(()=>[]),studyList('ideas').catch(()=>[]),studyList('projects').catch(()=>[]),studyList('journal').catch(()=>[])]);
+  var posts=[];try{posts=loadPosts()||[]}catch(e){}
+  var published=posts.filter(p=>String(p.status||'').toLowerCase()==='published'||p.published===true);
+  var drafts=posts.filter(p=>String(p.status||'').toLowerCase()==='draft'||(p.status==null&&!p.published));
+  var recent=posts.slice().sort((a,b)=>Number(b.updatedAt||b.createdAt||b.id||0)-Number(a.updatedAt||a.createdAt||a.id||0)).slice(0,5);
+  var totalWords=posts.reduce((n,p)=>n+studyPlain(p.body||'').trim().split(/\s+/).filter(Boolean).length,0);
+  var eng={};try{eng=typeof loadEng==='function'?loadEng():JSON.parse(localStorage.getItem('nct_eng')||'{}')}catch(e){}
+  var views=Object.values(eng||{}).reduce((n,x)=>n+Number(x.views||0),0);
+  var today=new Date().toISOString().slice(0,10),due=tasks.filter(t=>!t.done&&t.due===today);
+  var draftRows=drafts.slice(0,5).map((p,i)=>'<button class="atelier-draft" onclick="openStudyModule(&quot;platform-articles&quot;)"><span class="atelier-draft-no">0'+(i+1)+'</span><span><b>'+studyEsc(p.title||'Untitled manuscript')+'</b><small>'+studyEsc(p.category||'Draft')+' · '+studyPlain(p.body||'').trim().split(/\s+/).filter(Boolean).length.toLocaleString()+' words</small></span><i>↗</i></button>').join('');
+  var storyRows=recent.map(p=>'<button class="atelier-story" onclick="openStudyModule(&quot;platform-articles&quot;)"><span class="atelier-story-mark">✧</span><span><b>'+studyEsc(p.title||'Untitled story')+'</b><small>'+studyEsc(p.category||'Manuscript')+' · '+studyEsc(p.status||'Saved')+'</small></span><i>↗</i></button>').join('');
+  var chapterRows=projects.slice(0,4).map(p=>'<div class="atelier-mini-row"><span>'+studyEsc(p.title||'Untitled project')+'</span><small>'+studyEsc(p.status||'In progress')+'</small></div>').join('')||'<p class="atelier-muted">Your chapter and project boards will appear here.</p>';
+  host.querySelector('#ovWidgets').innerHTML='<div class="atelier-layout"><section class="atelier-centre"><article class="atelier-manuscript"><div class="atelier-manuscript-top"><span>✦ CURRENT MANUSCRIPT</span><span>'+drafts.length+' DRAFTS</span></div><div class="atelier-manuscript-body"><div class="atelier-kicker">THE WRITING ROOM</div><h3>'+(recent[0]?studyEsc(recent[0].title||'Untitled manuscript'):'A new story begins here.')+'</h3><p>'+(recent[0]?studyEsc(studyPlain(recent[0].excerpt||recent[0].body||'').slice(0,190)):'Open your manuscripts, return to an unfinished draft, or begin with a blank page.')+'</p><button class="atelier-primary" onclick="openStudyModule(&quot;platform-articles&quot;)">Enter writing room ↗</button></div><div class="atelier-manuscript-foot"><span>✒ '+totalWords.toLocaleString()+' words across your library</span><span>NOCTURNE</span></div></article><div class="atelier-stats"><div><small>MANUSCRIPTS</small><b>'+posts.length+'</b><span>All stories</span></div><div><small>DRAFTS</small><b>'+drafts.length+'</b><span>In progress</span></div><div><small>PUBLISHED</small><b>'+published.length+'</b><span>Stories live</span></div><div><small>TOTAL READS</small><b>'+views.toLocaleString()+'</b><span>Reader activity</span></div></div><section class="atelier-panel"><header><div><span class="atelier-kicker">THE DRAFT SHELF</span><h3>Recently touched</h3></div><button onclick="openStudyModule(&quot;platform-articles&quot;)">All manuscripts ↗</button></header>'+(draftRows||'<p class="atelier-muted">No drafts are currently listed. Create a manuscript to start filling your shelf.</p>')+'</section><section class="atelier-panel"><header><div><span class="atelier-kicker">STORY BOARD</span><h3>Recent stories</h3></div><button onclick="openStudyModule(&quot;platform-articles&quot;)">Manage stories ↗</button></header>'+(storyRows||'<p class="atelier-muted">Your stories will appear here when they are created.</p>')+'</section></section><aside class="atelier-rail"><article class="atelier-rail-card atelier-ai"><span class="atelier-kicker">NOCTURNE COMPANION</span><h3>Need a spark?</h3><p>Collect an idea, revisit research or shape your next scene.</p><button onclick="openQuickCapture(&quot;idea&quot;)">✧ Brainstorm an idea</button><button onclick="openStudyModule(&quot;research&quot;)">⌕ Open research library</button></article><article class="atelier-rail-card"><span class="atelier-kicker">CHAPTERS & PROJECTS</span><h3>Your story worlds</h3>'+chapterRows+'<button class="atelier-rail-link" onclick="openStudyModule(&quot;projects&quot;)">Open project tracker ↗</button></article><article class="atelier-rail-card"><span class="atelier-kicker">TODAY AT THE DESK</span><div class="atelier-rail-number">'+due.length+'</div><h3>Tasks due today</h3><p>'+(due.length?'A few things are waiting for you.':'No deadlines today. Take your time with the page.')+'</p><button class="atelier-rail-link" onclick="openStudyModule(&quot;tasks&quot;)">View reminders ↗</button></article></aside></div><div class="atelier-bottom"><article class="atelier-panel"><span class="atelier-kicker">CHARACTER & SCENE VAULT</span><h3>Worldbuilding notes</h3><p class="atelier-muted">Collect character details, setting references and scene inspiration in your creative boards.</p><button onclick="openStudyModule(&quot;moodboards&quot;)">Open moodboards ↗</button></article><article class="atelier-panel"><span class="atelier-kicker">TIMELINE & PLOT THREADS</span><h3>Keep the story connected</h3><p class="atelier-muted">Track planned content, deadlines and research threads alongside your manuscripts.</p><button onclick="openStudyModule(&quot;calendar&quot;)">Open timeline ↗</button></article><article class="atelier-panel"><span class="atelier-kicker">IDEA VAULT</span><h3>Small sparks, future stories</h3><p class="atelier-muted">'+ideas.length+' captured ideas · '+journal.length+' journal entries</p><button onclick="openStudyModule(&quot;ideas&quot;)">Explore ideas ↗</button></article></div>';
+ }catch(e){var target=host.querySelector('#ovWidgets');if(target)target.innerHTML=emptyState('The writing desk could not load: '+e.message)}
 }
+
 function widget(t,body,onclick){ return '<div class="study-widget" onclick="'+onclick+'"><h4>'+studyEsc(t)+'</h4>'+body+'</div>'; }
 function rowLinkTask(t){ return '<div class="study-row" onclick="openStudyModule(\'tasks\')"><span>'+(t.done?'✓ ':'')+studyEsc(t.title)+'</span><span class="muted">'+studyEsc(t.due||'')+'</span></div>'; }
 function greeting(){ var h=new Date().getHours(); return h<12?'Good morning, Administrator.':h<18?'Good afternoon, Administrator.':'Good evening, Administrator.'; }
