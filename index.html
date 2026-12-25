@@ -4068,6 +4068,7 @@ function setFilter(f, btn) {
 }
 
 async function renderAdminDashboard() {
+  if (typeof renderWriterReviewQueue === 'function') renderWriterReviewQueue();
   const allUsers = await loadUsersRemote();
 
   // Update stat counters
