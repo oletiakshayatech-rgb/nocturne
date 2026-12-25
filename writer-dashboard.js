@@ -20,4 +20,4 @@ async function reviewWriterStory(id){
  try{const r=await fetch('/.netlify/functions/writer',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(sessionStorage.getItem('nct_token')?{Authorization:'Bearer '+sessionStorage.getItem('nct_token')}:{})},body:JSON.stringify({action:'admin-review',id,decision:action.toLowerCase(),feedback})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Review failed');toast(action==='APPROVE'?'Story published':action==='CHANGES'?'Revision requested':'Submission rejected');await renderWriterReviewQueue();if(typeof renderPosts==='function')renderPosts()}catch(e){toast(e.message)}
 }
 
-window.NocturneWriter={init,go,fresh,edit,save,submit,preview,cmd,block,link,image,search};})();
+window.renderWriterReviewQueue=renderWriterReviewQueue;window.reviewWriterStory=reviewWriterStory;window.NocturneWriter={init,go,fresh,edit,save,submit,preview,cmd,block,link,image,search};})();
